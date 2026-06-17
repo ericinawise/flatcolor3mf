@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GLB -> Flat-Color Multi-Material 3MF</title>
+<style>
+  html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; background: #1e1e22; color: #eee; }
+  #upload { padding: 24px; max-width: 480px; }
+  #upload input, #upload button { display: block; margin: 8px 0; }
+  #status { padding: 16px; color: #9cf; }
+  #viewerWrap { display: none; position: relative; width: 100%; height: 100%; }
+  #canvas3d { width: 100%; height: 100%; display: block; }
+  #palette { position: absolute; top: 12px; right: 12px; background: rgba(20,20,24,0.9);
+             border-radius: 8px; padding: 12px; min-width: 220px; }
+  #palette h3 { margin: 0 0 8px; font-size: 14px; }
+  .swatchRow { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 12px; }
+  .swatch { width: 20px; height: 20px; border-radius: 4px; border: 1px solid #555; cursor: pointer; }
+  #selectPanel { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+                 background: rgba(20,20,24,0.95); border-radius: 8px; padding: 12px 16px;
+                 display: none; gap: 10px; align-items: center; }
+  #selectPanel select, #selectPanel button { font-size: 13px; padding: 4px 8px; }
+  #exportBtn { position: absolute; top: 12px; left: 12px; padding: 8px 14px; font-size: 14px; }
+  #hint { position: absolute; bottom: 12px; right: 12px; font-size: 11px; color: #888; }
+</style>
+</head>
+<body>
+
+<div id="upload">
+  <h2>GLB to Flat-Color 3MF</h2>
+  <input type="file" id="fileInput" accept=".glb">
+  <label>AMS slots (max colors): <input type="number" id="maxSlots" value="5" min="1" max="16"></label>
+  <button id="uploadBtn">Upload &amp; Process</button>
+  <div id="status"></div>
+</div>
+
+<div id="viewerWrap">
+  <canvas id="canvas3d"></canvas>
+  <button id="exportBtn">Export OBJ+MTL (.zip)</button>
+  <div id="palette"><h3>Palette</h3><div id="paletteList"></div></div>
+  <div id="selectPanel">
+    <span id="selInfo"></span>
+    Reassign to:
+    <select id="targetGroup"></select>
+    <button id="confirmRelabel">Apply</button>
+    <button id="cancelRelabel">Cancel</button>
+  </div>
+  <div id="hint">Click a region to relabel it</div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+               "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+let jobId = null;
+let scene, camera, renderer, controls, mesh, geometry;
+let nFaces = 0;
+let paletteGroups = [];
+let pendingSelection = null;   // { faceIndices, originalColors: Map(vertexIdx -> [r,g,b]) }
+
+const uploadBtn = document.getElementById("uploadBtn");
+const statusEl = document.getElementById("status");
+
+uploadBtn.onclick = async () => {
+  const file = document.getElementById("fileInput").files[0];
+  if (!file) { statusEl.textContent = "Choose a .glb file first."; return; }
+  const maxSlots = document.getElementById("maxSlots").value;
+
+  const form = new FormData();
+  form.append("file", file);
+  form.append("max_slots", maxSlots);
+  statusEl.textContent = "Uploading...";
+  const res = await fetch("/api/jobs", { method: "POST", body: form });
+  const data = await res.json();
+  jobId = data.job_id;
+  pollStatus();
+};
+
+async function pollStatus() {
+  const res = await fetch(`/api/jobs/${jobId}/status`);
+  const data = await res.json();
+  if (data.status === "error") {
+    statusEl.textContent = "Error: " + data.message;
+    return;
+  }
+  if (data.status === "done") {
+    statusEl.textContent = "Done.";
+    document.getElementById("upload").style.display = "none";
+    document.getElementById("viewerWrap").style.display = "block";
+    await loadGeometry();
+    await loadPalette();
+    initViewer();
+    return;
+  }
+  statusEl.textContent = `${data.status}: ${data.message}`;
+  setTimeout(pollStatus, 1500);
+}
+
+async function loadGeometry() {
+  const res = await fetch(`/api/jobs/${jobId}/geometry`);
+  const buf = await res.arrayBuffer();
+  const dv = new DataView(buf);
+  nFaces = dv.getUint32(0, true);
+
+  const posOffset = 4;
+  const positions = new Float32Array(buf, posOffset, nFaces * 9);
+  const colorOffset = posOffset + nFaces * 9 * 4;
+  const faceColorsU8 = new Uint8Array(buf, colorOffset, nFaces * 3);
+
+  // expand one color per face to one color per vertex (3 per face), normalized
+  const vertexColors = new Float32Array(nFaces * 9);
+  for (let f = 0; f < nFaces; f++) {
+    const r = faceColorsU8[f * 3] / 255, g = faceColorsU8[f * 3 + 1] / 255, b = faceColorsU8[f * 3 + 2] / 255;
+    for (let v = 0; v < 3; v++) {
+      const o = (f * 3 + v) * 3;
+      vertexColors[o] = r; vertexColors[o + 1] = g; vertexColors[o + 2] = b;
+    }
+  }
+
+  geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.BufferAttribute(vertexColors, 3));
+  geometry.computeVertexNormals();
+}
+
+async function loadPalette() {
+  const res = await fetch(`/api/jobs/${jobId}/palette`);
+  const data = await res.json();
+  paletteGroups = data.groups;
+  renderPaletteUI();
+}
+
+function renderPaletteUI() {
+  const list = document.getElementById("paletteList");
+  list.innerHTML = "";
+  const targetSel = document.getElementById("targetGroup");
+  targetSel.innerHTML = "";
+  for (const g of paletteGroups) {
+    const [r, gg, b] = g.color;
+    const row = document.createElement("div");
+    row.className = "swatchRow";
+    const sw = document.createElement("div");
+    sw.className = "swatch";
+    sw.style.background = `rgb(${r},${gg},${b})`;
+    sw.title = "Click to change color";
+    sw.onclick = () => pickColor(g.group_id, sw);
+    row.appendChild(sw);
+    const label = document.createElement("span");
+    label.textContent = g.labels.join(" + ") || `slot ${g.group_id}`;
+    row.appendChild(label);
+    list.appendChild(row);
+
+    const opt = document.createElement("option");
+    opt.value = g.group_id;
+    opt.textContent = `${label.textContent} (rgb ${r},${gg},${b})`;
+    targetSel.appendChild(opt);
+  }
+}
+
+function pickColor(groupId, swatchEl) {
+  const input = document.createElement("input");
+  input.type = "color";
+  input.oninput = async () => {
+    const hex = input.value;
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    swatchEl.style.background = `rgb(${r},${g},${b})`;
+    await fetch(`/api/jobs/${jobId}/recolor`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ group_id: groupId, color: [r, g, b] }),
+    });
+    repaintGroup(groupId, [r, g, b]);
+    const pg = paletteGroups.find(x => x.group_id === groupId);
+    if (pg) pg.color = [r, g, b];
+  };
+  input.click();
+}
+
+function repaintGroup(groupId, rgb) {
+  // recolor every face currently in this group by re-fetching geometry
+  // (simplest correct approach; the mesh is local so this is fast).
+  loadGeometry().then(() => { mesh.geometry.dispose(); mesh.geometry = geometry; });
+}
+
+function initViewer() {
+  const canvas = document.getElementById("canvas3d");
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x1e1e22);
+
+  const aspect = window.innerWidth / window.innerHeight;
+  camera = new THREE.OrthographicCamera(-1 * aspect, 1 * aspect, 1, -1, 0.01, 100);
+  camera.position.set(0, 0, 3);
+
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const material = new THREE.MeshBasicMaterial({ vertexColors: true });
+  mesh = new THREE.Mesh(geometry, material);
+  geometry.computeBoundingSphere();
+  const scale = 1.0 / (geometry.boundingSphere.radius || 1);
+  mesh.scale.setScalar(scale);
+  mesh.position.copy(geometry.boundingSphere.center).multiplyScalar(-scale);
+  scene.add(mesh);
+
+  controls = new OrbitControls(camera, renderer.domElement);
+
+  window.addEventListener("resize", () => {
+    const a = window.innerWidth / window.innerHeight;
+    camera.left = -a; camera.right = a; camera.top = 1; camera.bottom = -1;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  renderer.domElement.addEventListener("click", async (ev) => {
+    pointer.x = (ev.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = -(ev.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObject(mesh);
+    if (hits.length === 0) return;
+    const faceIndex = hits[0].faceIndex;
+    await onFaceClicked(faceIndex);
+  });
+
+  animate();
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+async function onFaceClicked(faceIndex) {
+  const res = await fetch(`/api/jobs/${jobId}/select`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ face_index: faceIndex }),
+  });
+  const data = await res.json();
+  highlightSelection(data.face_indices);
+  showSelectPanel(data.face_indices, data.group_id);
+}
+
+function highlightSelection(faceIndices) {
+  const colorAttr = geometry.getAttribute("color");
+  const original = new Map();
+  for (const f of faceIndices) {
+    for (let v = 0; v < 3; v++) {
+      const vi = f * 3 + v;
+      original.set(vi, [colorAttr.getX(vi), colorAttr.getY(vi), colorAttr.getZ(vi)]);
+      colorAttr.setXYZ(vi, 1.0, 0.0, 1.0); // magenta highlight
+    }
+  }
+  colorAttr.needsUpdate = true;
+  pendingSelection = { faceIndices, original };
+}
+
+function restoreHighlight() {
+  if (!pendingSelection) return;
+  const colorAttr = geometry.getAttribute("color");
+  for (const [vi, rgb] of pendingSelection.original) {
+    colorAttr.setXYZ(vi, rgb[0], rgb[1], rgb[2]);
+  }
+  colorAttr.needsUpdate = true;
+  pendingSelection = null;
+}
+
+function showSelectPanel(faceIndices, groupId) {
+  document.getElementById("selInfo").textContent = `${faceIndices.length} faces selected (current: group ${groupId})`;
+  document.getElementById("targetGroup").value = String(groupId);
+  document.getElementById("selectPanel").style.display = "flex";
+}
+
+document.getElementById("cancelRelabel").onclick = () => {
+  restoreHighlight();
+  document.getElementById("selectPanel").style.display = "none";
+};
+
+document.getElementById("confirmRelabel").onclick = async () => {
+  if (!pendingSelection) return;
+  const targetGroup = parseInt(document.getElementById("targetGroup").value, 10);
+  const res = await fetch(`/api/jobs/${jobId}/relabel`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ face_indices: pendingSelection.faceIndices, target_group_id: targetGroup }),
+  });
+  const data = await res.json();
+  const colorAttr = geometry.getAttribute("color");
+  const [r, g, b] = data.color.map(c => c / 255);
+  for (const f of pendingSelection.faceIndices) {
+    for (let v = 0; v < 3; v++) {
+      colorAttr.setXYZ(f * 3 + v, r, g, b);
+    }
+  }
+  colorAttr.needsUpdate = true;
+  pendingSelection = null;
+  document.getElementById("selectPanel").style.display = "none";
+};
+
+document.getElementById("exportBtn").onclick = () => {
+  window.location.href = `/api/jobs/${jobId}/export`;
+};
+
+// Test/debug hook only -- lets headless-browser tests jump straight to the
+// viewer for an already-completed job without re-running the real upload
+// flow. Never called by normal user interaction.
+window.__debugLoadJob = async (id) => {
+  jobId = id;
+  document.getElementById("upload").style.display = "none";
+  document.getElementById("viewerWrap").style.display = "block";
+  await loadGeometry();
+  await loadPalette();
+  initViewer();
+};
+</script>
+</body>
+</html>
