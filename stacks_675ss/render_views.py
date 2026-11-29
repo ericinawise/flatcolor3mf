@@ -1,0 +1,165 @@
+"""Pictures for the stack package: bend-plane sections with the joint, and a 3-runner layout."""
+import copy
+import math
+import os
+
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+
+import build_stacks as bs
+
+BG, FG, MUTED, GRID = "#12181f", "#e8edf2", "#9aa7b4", "#26313c"
+C_NEW, C_STOCK, C_KEEP, C_RUB = "#5ad1c1", "#f2a65a", "#b9a6ff", "#7fbf9a"
+
+
+def _section_xz(m):
+    tm = bs.to_trimesh(m)
+    sec = tm.section(plane_origin=[0, 0, 0], plane_normal=[0, 1, 0])
+    return [] if sec is None else [d[:, [0, 2]] for d in sec.discrete]
+
+
+def _rubber_outline(cfg):
+    c = cfg["cut"]
+    rc, rod = c["bore_id"] / 2, c["rubber_od"] / 2
+    rod_, a, b, z_eq, _ = bs.bead_geometry(c)
+    zb = z_eq - b
+    t = np.linspace(-math.pi / 2, math.pi / 2, 40)
+    bead = [(rod_ + a * np.cos(tt), z_eq + b * np.sin(tt)) for tt in t]
+    out = [(rod, 0.0)] + bead[::-1] + [(c["rubber_od_below_bead"] / 2, zb - c["gap_below_bead"]),
+                                     (c["rubber_od_below_bead"] / 2 + 9, zb - c["gap_below_bead"]),
+                                     (c["rubber_od_below_bead"] / 2 + 9, zb - c["gap_below_bead"] - 3),
+                                     (c["rubber_od_below_bead"] / 2, zb - c["gap_below_bead"] - 3),
+                                     (c["rubber_od_below_bead"] / 2, -22)]
+    inner = [(rc, 0.0), (rc, -22)]
+    return out, inner
+
+
+def _style(ax):
+    ax.set_facecolor(BG)
+    for s in ax.spines.values():
+        s.set_color(GRID)
+    ax.tick_params(colors=MUTED, labelsize=8)
+    ax.grid(True, color=GRID, lw=0.6)
+
+
+def sections(cfg, parts, keeper_half, views):
+    name = cfg["candidate"]["name"]
+    fig, axs = plt.subplots(1, 3, figsize=(16, 7.6), facecolor=BG)
+    out, inner = _rubber_outline(cfg)
+    kprof, kinfo = bs.keeper_profile(cfg, cfg["cut"]["bore_id"] / 2)
+    for ax, rn in zip(axs, bs.RUNNERS):
+        _style(ax)
+        for sgn in (1, -1):
+            ax.plot([sgn * x for x, _ in out], [z for _, z in out], color=C_RUB, lw=1.6)
+            ax.plot([sgn * x for x, _ in inner], [z for _, z in inner], color=C_RUB, lw=1.6)
+            kp = np.array(kprof + [kprof[0]])
+            ax.fill(sgn * kp[:, 0], kp[:, 1], color=C_KEEP, alpha=0.55, lw=0)
+        for kind, col, ls, lw in (("ctrl", C_STOCK, "--", 1.3), ("cand", C_NEW, "-", 2.0)):
+            for poly in _section_xz(parts[(kind, rn)][0]):
+                ax.plot(poly[:, 0], poly[:, 1], color=col, ls=ls, lw=lw)
+        cl = parts[("cand", rn)][1]
+        cl0 = parts[("ctrl", rn)][1]
+        s = np.linspace(0, cl.H, 200)
+        pc = np.array([cl.frame(x)[0] for x in s])
+        ax.plot(pc[:, 0], pc[:, 2], color=C_NEW, lw=0.7, ls=":")
+        ax.axhline(0, color=FG, lw=0.6, ls=(0, (4, 3)))
+        ax.text(-58, 1.2, "cut", color=FG, fontsize=8)
+        d = cfg["candidate"]["delta"][rn]
+        ax.set_title(f"{rn}:  {name} {cl.H:.1f} mm  (stock {cl0.H:.1f}, {d:+.0f})", color=FG, fontsize=11)
+        ax.set_aspect("equal")
+        ax.set_xlim(-60, 95)
+        ax.set_ylim(-25, 105)
+    fig.suptitle(f"675SS cut-line stacks {name}: section through each runner's bend plane (mm)",
+                 color=FG, fontsize=14, x=0.01, ha="left")
+    fig.text(0.01, 0.015, "teal = new stack   dashed orange = stock-shape control   violet = band keeper   "
+             "green = factory rubber (bead + floor flange sketched)   all sizes EST until measured",
+             color=MUTED, fontsize=9)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.95))
+    fig.savefig(os.path.join(views, f"sections_{name}.png"), dpi=130, facecolor=BG)
+    plt.close(fig)
+
+
+def joint_detail(cfg, parts, views):
+    """Close-up of the joint: stack base, keeper, rubber stub and bead."""
+    fig, ax = plt.subplots(figsize=(8, 6.2), facecolor=BG)
+    _style(ax)
+    out, inner = _rubber_outline(cfg)
+    kprof, kinfo = bs.keeper_profile(cfg, cfg["cut"]["bore_id"] / 2)
+    kp = np.array(kprof + [kprof[0]])
+    ax.fill(kp[:, 0], kp[:, 1], color=C_KEEP, alpha=0.6, lw=0, label="split keeper (2 halves)")
+    ax.plot([x for x, _ in out], [z for _, z in out], color=C_RUB, lw=2, label="factory rubber")
+    ax.plot([x for x, _ in inner], [z for _, z in inner], color=C_RUB, lw=2)
+    for poly in _section_xz(parts[("cand", "C")][0]):
+        sel = poly[:, 0] > 0
+        ax.plot(np.where(sel, poly[:, 0], np.nan), poly[:, 1], color=C_NEW, lw=2)
+    g0, g1 = kinfo["groove"]
+    ax.add_patch(plt.Rectangle((kinfo["r_out"] - 0.8, g0 + 0.8), 1.4, g1 - g0 - 1.6, color="#ffc861", alpha=0.9,
+                               lw=0, label="boot band"))
+    ax.axhline(0, color=FG, lw=0.6, ls=(0, (4, 3)))
+    ax.annotate("flush bore, flat printed face on the cut rubber", (22.6, 0.2), (2, 9), color=FG, fontsize=9,
+                arrowprops=dict(arrowstyle="->", color=MUTED))
+    ax.annotate("45° cone: band squeeze pushes the stack down = seal + lock", (26.5, 2.6), (14, 13), color=FG,
+                fontsize=9, arrowprops=dict(arrowstyle="->", color=MUTED))
+    ax.annotate("V-groove cradles the molded bead", (28.0, kinfo["z_eq"]), (36, -9), color=FG, fontsize=9,
+                arrowprops=dict(arrowstyle="->", color=MUTED))
+    ax.set_aspect("equal")
+    ax.set_xlim(0, 50)
+    ax.set_ylim(-16, 16)
+    ax.set_title("Joint at the cut line (half section, mm)", color=FG, fontsize=13, loc="left")
+    ax.legend(loc="lower left", facecolor=BG, edgecolor=GRID, labelcolor=FG, fontsize=9)
+    fig.tight_layout()
+    fig.savefig(os.path.join(views, "joint_detail.png"), dpi=140, facecolor=BG)
+    plt.close(fig)
+
+
+def _add_mesh(ax, tm, color, light=np.array([0.4, -0.5, 0.75])):
+    light = light / np.linalg.norm(light)
+    tri = tm.vertices[tm.faces]
+    nrm = tm.face_normals
+    shade = 0.35 + 0.65 * np.clip(nrm @ light, 0, 1)
+    base = np.array(matplotlib.colors.to_rgb(color))
+    fc = np.clip(base[None, :] * shade[:, None], 0, 1)
+    pc = Poly3DCollection(tri, facecolors=fc, edgecolors="none", linewidths=0)
+    ax.add_collection3d(pc)
+
+
+def layout(cfg, views):
+    name = cfg["candidate"]["name"]
+    lo = copy.deepcopy(cfg)
+    lo["build"]["segments"], lo["build"]["station_step"] = 48, 1.5
+    P = cfg["build"]["pitch"]
+    halves, _ = bs.build_keeper(lo)
+    keeper = bs.to_trimesh(halves[0] + halves[1])
+    fig = plt.figure(figsize=(15, 7), facecolor=BG)
+    for k, (kind, ttl, el, az) in enumerate((("cand", f"{name} (new)", 22, -62), ("ctrl", "stock-shape control", 22, -62))):
+        ax = fig.add_subplot(1, 2, k + 1, projection="3d", facecolor=BG)
+        for i, rn in enumerate(bs.RUNNERS):
+            m = bs.build_stack(lo, rn, kind)[0]
+            tm = bs.to_trimesh(m)
+            tm.apply_translation([0, (i - 1) * P, 0])
+            _add_mesh(ax, tm, C_NEW if kind == "cand" else C_STOCK)
+            kt = keeper.copy()
+            kt.apply_translation([0, (i - 1) * P, 0])
+            _add_mesh(ax, kt, C_KEEP)
+        ax.set_xlim(-30, 60)
+        ax.set_ylim(-100, 100)
+        ax.set_zlim(-8, 90)
+        ax.set_box_aspect((90, 200, 98), zoom=1.35)
+        ax.view_init(el, az)
+        ax.set_axis_off()
+        ax.set_title(ttl, color=FG, fontsize=12)
+    fig.suptitle("Three runners at 77 mm pitch (L-C-R), keepers on; heights from each runner's own cut",
+                 color=FG, fontsize=13, x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(os.path.join(views, f"layout_{name}.png"), dpi=120, facecolor=BG)
+    plt.close(fig)
+
+
+def render(cfg, parts, halves, guide_halves, kinfo, views):
+    sections(cfg, parts, halves[0], views)
+    joint_detail(cfg, parts, views)
+    layout(cfg, views)
+    print("views written to", views)

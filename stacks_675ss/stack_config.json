@@ -1,0 +1,57 @@
+{
+  "_README": "All sizes in mm, angles in degrees. Values marked EST are photo/render estimates - replace them with caliper numbers from the donor box (see README 'Measure'), then run: python build_stacks.py",
+
+  "cut": {
+    "_note": "Rubber at the green cut line (just above the lower molded rib = 'bead'). EST until measured.",
+    "bore_id": 45.0,
+    "rubber_od": 50.3,
+    "stub_above_bead": 2.0,
+    "bead_od": 55.3,
+    "bead_height": 4.5,
+    "gap_below_bead": 1.0,
+    "rubber_od_below_bead": 50.3,
+    "od_over_ribs_at_cut": 52.5
+  },
+
+  "stock_upper": {
+    "_note": "Each stock runner from its cut face to the lip crest, measured on the cut-off piece. EST from the cut-line render scaled by the 74.5 mm lip OD.",
+    "length":        {"L": 65.8, "C": 62.8, "R": 65.8},
+    "bend_deg":      {"L": 50.0, "C": 50.0, "R": 50.0},
+    "top_straight":  {"L": 20.0, "C": 17.0, "R": 20.0}
+  },
+
+  "candidate": {
+    "_note": "Model 38/55/38 was built on 45/39/45 stock proxies, i.e. a change of -7/+16/-7 from stock. Applied as a change to each measured stock length.",
+    "name": "TE1",
+    "delta": {"L": -7.0, "C": 16.0, "R": -7.0},
+    "clear_mouth": 52.0,
+    "neck": 49.0,
+    "neck_depth": 10.0,
+    "neck_flat": 2.0,
+    "taper_end_from_crest": {"L": 38.0, "C": 55.0, "R": 38.0},
+    "model_cut_bore": 45.0,
+    "lip_roll_radius": 5.5
+  },
+
+  "control": {
+    "_note": "Printed copy of the stock top with the same joint, so the joint can be tested on its own.",
+    "lip_roll_radius": 7.25
+  },
+
+  "build": {
+    "wall": 2.4,
+    "base_straight": 6.5,
+    "flange_od": 55.8,
+    "flange_edge_height": 1.5,
+    "keeper_preload": 0.2,
+    "keeper_split_gap": 0.8,
+    "keeper_flange_clearance": 0.5,
+    "keeper_stub_clearance": 0.1,
+    "bead_squeeze": 0.2,
+    "band_width": 9.0,
+    "band_groove_depth": 0.8,
+    "pitch": 77.0,
+    "segments": 96,
+    "station_step": 0.7
+  }
+}

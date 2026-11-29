@@ -1,0 +1,134 @@
+# CFMoto 675SS cut-line stacks (TE1) with a captured boot-band keeper
+
+New velocity stacks that attach at the green cut line on each factory rubber runner. Each one is held by a split
+keeper that a boot band closes. The direction comes from the cut-line handoff. TE1 is the 38/55/38 top-end candidate,
+rebuilt so it matches the real runner. No simulation was run for this package. Every size marked EST is a
+photo/render estimate. **Nothing here has been fit-checked on the bike.** Measure first (section 5), then print.
+
+![sections](views/sections_TE1.png)
+
+## 1. The dimension that changes the build
+
+The model's 38 / 55 / 38 mm heights were set against **stock proxies of 45 / 39 / 45 mm** from cut to lip. Three
+separate pieces of evidence put the real stock length near **60–66 mm**:
+
+- The cut-line render, scaled by the 74.5 mm lip OD, measures about 65 mm from the cut centre to the lip centre.
+- Lip to throttle body is 115–125 mm, and the boot below the box is 45–55 mm. That leaves about 60 mm above the
+  cut.
+- A 50° bend can't fit in 38 mm with a bend radius anywhere near stock.
+
+The modeled gain comes from **changing** each runner: outers −7 mm, centre +16 mm. Printing 38 / 55 / 38 at the real
+cut would shorten the outers by about 22–28 mm and the centre by about 5–8 mm, which is a different engine from
+the one modeled. **TE1 is therefore built as stock length + (−7 / +16 / −7) for each runner.** Its bore is laid out
+from the mouth down exactly as the model had it: 52 mm clear mouth, 49 mm neck at 10 mm, taper to 45 mm, then
+straight 45 mm down to the cut. Lip-to-throttle-body length and the area profile then match the model, whatever
+the real stock length turns out to be.
+
+## 2. How this engine makes power, and why stacks haven't shown gains yet
+
+- **Engine:** 72 × 55.2 mm short-stroke triple, 11.5:1, about 95 hp at 11,000 and 70 Nm at 8,250 (spec sheet). On
+  BT's curve, torque peaks near 8,600 and power stays flat at about 97.7 whp from 10,800 to 11,500, then falls.
+  Mean piston speed is about 21 m/s at 11,500. Past about 10,800, torque drops as fast as rpm rises. That's a
+  breathing and timing limit set by cams, ports and exhaust, with the intake waves centred lower down.
+- **The stock stacks are already good bellmouths.** Each is a 45 mm bore with a rolled lip of about 7 mm radius
+  (74 mm OD, 60 mm crest). Entry loss is already small, so a nicer bellmouth alone has almost nothing to win. That
+  is why "add velocity stacks" works on many bikes but not this one: those bikes start with a poor entry.
+- **The real lever is wave timing.** The pressure pulse travels to the stack mouth and back. Runner length and
+  bore decide which rpm it returns on time to pack the cylinder. Shortening gives top end, lengthening gives
+  midrange. A ±5–10 mm crown moves the tuning only about 2–4 %, which is below dyno noise. That is why the
+  earlier crowns looked like nothing. A visible change needs 10–25 mm per runner, which only cutting at the bottom
+  makes possible. That's why this direction is the right one.
+- **Mismatching the cylinders:** all three share one airbox. In TE1 the outers are shorter and bigger in bore near
+  the mouth, so their tuning moves up, roughly +300 to +600 rpm by equivalent length. The centre is longer, so it
+  moves down roughly 250–500 rpm. Instead of shifting the whole hump, this spreads the three peaks across
+  10,000–12,000 to flatten the top end. These are hand estimates, not model runs.
+- **What it costs:** the model only looked at 10–12k, and the trade lands lower, probably somewhere in 7,000–10,000.
+  With a shift at 11,500, an upshift in the upper gears drops you to roughly 9,500–10,000, so **check 9–10k on
+  the dyno too**, not just the top.
+- **Fuel:** BT's map doesn't adjust for the intake change. One percent more air is about one percent leaner, so
+  log a wideband at every test.
+
+## 3. What changed from the handoff, and why
+
+| Change | Why (gains / losses) |
+|---|---|
+| Heights = measured stock + (−7 / +16 / −7) | Builds the runner the model tested (section 1) |
+| Mouth moves along its own axis; stock bend angle and radius kept | The compartment walls lean with the stacks, so wall clearance stays as stock. The centre gets 16 mm closer to the lid and the outers 7 mm further away |
+| 52 mm clear mouth gets a **5.5 mm full-radius rolled lip** (74 mm OD, same as stock) | The modeled mouth turns radial with an almost sharp edge (about 0.2 mm radius), which gives higher entry loss than stock. Rolled over, it keeps the model's 52 mm mouth with a stock-like entry |
+| Same bend angle and radius as stock, with the bore contracting through it | The bend sits where the bore tapers 49 → 45 mm (average about 46 mm), so bend loss is about stock or slightly lower (about 5–8 %). Contracting flow through a bend stays attached better. Putting the whole bend at 49 mm would cut its loss about 30 %, but it changes the area profile the model tested, so it's left as a later option |
+| Flat sealing face printed on the bed, flush bore, nothing inside the bore | No step, no internal sleeve, flattest possible sealing face |
+| Split keeper: 45° cone over the stack flange plus V-groove around the molded bead, closed by a 9 mm band | Positive capture both ways, not friction or glue. The band squeeze also pushes the stack down onto the rubber (0.2–0.6 mm preload), and the cone and V centre the bores. Prints without supports |
+| Cutting guide that seats on the same bead | Square cut at exactly the stub height, so the joint seals |
+| CTRL set: stock-shape copy with the same joint | Tests the joint by itself. If CTRL loses power against the uncut box, the joint is the problem, not the stacks |
+| 38/54/38 dropped | 1 mm is inside the cut and print tolerance, so not worth a dyno session |
+
+![joint](views/joint_detail.png)
+
+## 4. Parts to print
+
+| File | Qty | Material | Notes |
+|---|---|---|---|
+| `stl/TE1_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | Upright on the flat base. 6 walls, 0.12–0.16 mm layers. Tree supports **outside only** (block the bore). Sand the lip roll and the first 15 mm inside with 400 grit |
+| `stl/CTRL_stack_L.stl`, `_C`, `_R` | 1 each | same | Control set (section 7) |
+| `stl/keeper_half.stl` | 6 | ASA or PA-CF, 100 % | Upright as exported, no supports |
+| `stl/cut_guide_half.stl` | 2 | anything (PLA is fine) | Exported blade-face-down |
+| `stl/fitcheck_base.stl` | 1 | anything | 15-minute print to test the keeper fit on the stub before printing stacks |
+
+No PLA or PETG for running parts: the box runs hot next to the engine. Hardware: 3 × 9 mm boot bands closing
+around 61–62 mm, either stepless ear clamps sized about 58–63 mm or 9 mm worm clamps covering 61 mm. Turn worm
+housings fore or aft, not toward the neighbour; the gap between keepers is about 14 mm. Mark the bend direction
+with a paint pen. The small rib above the keeper on each stack is the lean-direction mark.
+
+## 5. Measure (donor box), then rebuild
+
+Put the numbers into `stack_config.json`, run `python build_stacks.py`, or send them to me.
+
+**Before cutting**
+1. Use clay on each stock lip, then close the lid and torque it. Measure the thinnest squash anywhere around the
+   rim. The **centre needs at least 36 mm**, because TE1 brings it 16 mm closer and it needs about 20 mm left. If it
+   has less, set `delta.C` lower before printing.
+2. Paint a line on each bead on the side the mouth leans toward.
+
+**Cut** each runner using the printed guide (two halves around the bead, with a rubber band in the groove). Run a
+sharp blade wet with soapy water flat along the guide's top face.
+
+**After cutting, on the removed tops** (`stock_upper`)
+3. `length`: cut face to lip crest along the centreline, the average of a tape run along the inside and the outside
+   of the bend.
+4. `bend_deg`: set the cut face flat on the table and measure the lip plane's tilt with a phone level.
+5. `top_straight`: from the crest down to where the outside of the bend starts curving.
+
+**On the stubs** (`cut`)
+6. `bore_id` and `rubber_od` at the cut, each in two directions.
+7. `stub_above_bead`, plus `bead_od` and `bead_height`.
+8. `gap_below_bead`, from the bead to the floor flange. If it's 0, set 0.
+9. `rubber_od_below_bead` and `od_over_ribs_at_cut`.
+
+## 6. Fit and safety checks (stop if any fails)
+
+- Print `fitcheck_base` plus 2 keeper halves, then band them onto a stub. The halves should close to under 0.5 mm
+  gap, with no rocking and no visible step in the bore. Check by finger or phone camera; under 0.3 mm is the target.
+- Fit the full set with the lid closed. Re-check clay clearance on the **whole** rim of the centre lip, and the
+  neighbour gaps. The parallel-runner layout check gives about 13 mm.
+- Pull test after a hot run: each stack holds a 5 kg pull without moving. Re-check band tension after the first
+  heat cycle.
+- Inspect after every session. Anything that cracks or sheds inside the clean side goes into the engine.
+
+## 7. Dyno day (same dyno, same BT map, 93, DNA filter, exhaust and inlet boot throughout)
+
+1. Original uncut box: 4 pulls.
+2. Donor box with **CTRL**: 4 pulls. This should match step 1 within noise. If it's lower, the joint is leaking or
+   stepped. Fix that first.
+3. Donor box with **TE1**: 4 pulls.
+4. Donor box with **CTRL** again: 4 pulls.
+
+Log a wideband and intake air temperature, and start every pull at the same coolant and air temperature (±2 °C).
+TE1 counts as a gain only where TE1 minus the average of steps 2 and 4 exceeds **twice the pull-to-pull spread
+over at least 1,000 rpm**. Look at 9,000–12,000 for the gain and 7,000–10,000 for the cost. If lambda goes more than
+about 2 % leaner with TE1, tell BT. Stack swaps are keepers and bands only.
+
+## Files
+
+`build_stacks.py` (geometry), `render_views.py` (pictures), `stack_config.json` (every dimension),
+`views/report.txt` (lengths, bend radius, lip sizes, neighbour gaps, warnings). Needs Python with
+`numpy trimesh manifold3d scipy matplotlib`.
