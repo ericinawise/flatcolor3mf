@@ -69,6 +69,7 @@ the real stock length turns out to be.
 | File | Qty | Material | Notes |
 |---|---|---|---|
 | `stl/TE1_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | Upright on the flat base. 6 walls, 0.12–0.16 mm layers. Tree supports **outside only** (block the bore). Sand the lip roll and the first 15 mm inside with 400 grit |
+| `stl/TE1V_stack_L.stl`, `_C`, `_R` | 1 each | same | Venturi test set (section 8), same keepers |
 | `stl/CTRL_stack_L.stl`, `_C`, `_R` | 1 each | same | Control set (section 7) |
 | `stl/keeper_half.stl` | 6 | ASA or PA-CF, 100 % | Upright as exported, no supports |
 | `stl/cut_guide_half.stl` | 2 | anything (PLA is fine) | Exported blade-face-down |
@@ -120,12 +121,47 @@ sharp blade wet with soapy water flat along the guide's top face.
 2. Donor box with **CTRL**: 4 pulls. This should match step 1 within noise. If it's lower, the joint is leaking or
    stepped. Fix that first.
 3. Donor box with **TE1**: 4 pulls.
-4. Donor box with **CTRL** again: 4 pulls.
+4. Donor box with **TE1V** (venturi): 4 pulls. Judge it against TE1, since the venturi is the only difference.
+5. Donor box with **CTRL** again: 4 pulls.
 
 Log a wideband and intake air temperature, and start every pull at the same coolant and air temperature (±2 °C).
-TE1 counts as a gain only where TE1 minus the average of steps 2 and 4 exceeds **twice the pull-to-pull spread
-over at least 1,000 rpm**. Look at 9,000–12,000 for the gain and 7,000–10,000 for the cost. If lambda goes more than
+A set counts as a gain only where it beats the average of steps 2 and 5 by **more than twice the
+pull-to-pull spread over at least 1,000 rpm**. Look at 9,000–12,000 for the gain and 7,000–10,000 for the cost. If lambda goes more than
 about 2 % leaner with TE1, tell BT. Stack swaps are keepers and bands only.
+
+## 8. Venturi test set (TE1V)
+
+![venturi](views/bore_profiles.png)
+
+TE1V uses the same lengths and the same −7 / +16 / −7 mismatch as TE1. The only change is inside the bore:
+
+- **Bigger opening:** 56 mm clear mouth and 53 mm neck, against TE1's 52 / 49. The rolled lip is 4.5 mm radius, so
+  the OD stays at 74 mm.
+- **Funnel:** a smooth contraction down to a **45 mm throat half way** between the cut and the crest. That is 29 mm
+  up on the outers and 39 mm on the centre. The funnel is part of the wall all the way round, so it needs no
+  struts in the airflow.
+- **After the throat:** it opens to 47 mm over 14 mm (under 6.5° per side, so the flow stays attached), then
+  narrows back to the 45 mm cut bore 6 mm above the cut, clear of the keeper.
+- **No new restriction:** the throat equals the bore already at the cut. The throttle-body entry (about 42 mm) is
+  still the narrowest point in the runner.
+- **Printing:** the inside never overhangs more than 47°, so there are no supports in the bore. It fits the same
+  keepers.
+
+What a venturi can and can't do here:
+
+- **No fuel job.** In a carburettor the venturi's job is suction for the fuel jet. With injection nothing uses
+  that suction.
+- **It can't add airflow on its own.** Air speeds up through the throat but loses the same amount of pressure,
+  and the widening section only wins most of it back. In steady flow it is a small loss, mostly felt at
+  11,500–12,000 where flow is highest.
+- **Where it could still help:**
+  - *Waves:* the big top end acts shorter (toward top end) and the throat acts longer. Each reflects part of every
+    pulse, and the net effect isn't predictable by hand. That is what this test finds out.
+  - *Reversion:* a funnel lets air in more easily than back out, which can tidy the range where the intake pulses
+    backward, usually low and mid rpm.
+- **Expect** a small change in either direction. Keep it if TE1V beats TE1 by more than the noise somewhere you
+  ride, without losing more than that at 11,000–11,500. The `venturi` block in `stack_config.json` sets throat size,
+  position, opening size and diffuser. One change per test print.
 
 ## Files
 

@@ -33,6 +33,20 @@
     "lip_roll_radius": 5.5
   },
 
+  "venturi": {
+    "_note": "Test set TE1V: TE1 lengths and mismatch, bigger opening, funnel to a throat half way between cut and crest, gentle diffuser, back to the cut bore before the keeper. throat_d null = same as the cut bore (no new restriction).",
+    "name": "TE1V",
+    "clear_mouth": 56.0,
+    "neck": 53.0,
+    "neck_depth": 10.0,
+    "lip_roll_radius": 4.5,
+    "throat_at_frac": 0.5,
+    "throat_d": null,
+    "diffuser_d": 47.0,
+    "diffuser_len": 14.0,
+    "return_by": 6.0
+  },
+
   "control": {
     "_note": "Printed copy of the stock top with the same joint, so the joint can be tested on its own.",
     "lip_roll_radius": 7.25

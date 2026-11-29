@@ -45,8 +45,9 @@ def _style(ax):
     ax.grid(True, color=GRID, lw=0.6)
 
 
-def sections(cfg, parts, keeper_half, views):
-    name = cfg["candidate"]["name"]
+def sections(cfg, parts, keeper_half, views, solid="cand", dashed="ctrl"):
+    tags = {"cand": cfg["candidate"]["name"], "vent": cfg["venturi"]["name"], "ctrl": "stock-shape control"}
+    name = tags[solid]
     fig, axs = plt.subplots(1, 3, figsize=(16, 7.6), facecolor=BG)
     out, inner = _rubber_outline(cfg)
     kprof, kinfo = bs.keeper_profile(cfg, cfg["cut"]["bore_id"] / 2)
@@ -57,10 +58,10 @@ def sections(cfg, parts, keeper_half, views):
             ax.plot([sgn * x for x, _ in inner], [z for _, z in inner], color=C_RUB, lw=1.6)
             kp = np.array(kprof + [kprof[0]])
             ax.fill(sgn * kp[:, 0], kp[:, 1], color=C_KEEP, alpha=0.55, lw=0)
-        for kind, col, ls, lw in (("ctrl", C_STOCK, "--", 1.3), ("cand", C_NEW, "-", 2.0)):
+        for kind, col, ls, lw in ((dashed, C_STOCK, "--", 1.3), (solid, C_NEW, "-", 2.0)):
             for poly in _section_xz(parts[(kind, rn)][0]):
                 ax.plot(poly[:, 0], poly[:, 1], color=col, ls=ls, lw=lw)
-        cl = parts[("cand", rn)][1]
+        cl = parts[(solid, rn)][1]
         cl0 = parts[("ctrl", rn)][1]
         s = np.linspace(0, cl.H, 200)
         pc = np.array([cl.frame(x)[0] for x in s])
@@ -74,7 +75,7 @@ def sections(cfg, parts, keeper_half, views):
         ax.set_ylim(-25, 105)
     fig.suptitle(f"675SS cut-line stacks {name}: section through each runner's bend plane (mm)",
                  color=FG, fontsize=14, x=0.01, ha="left")
-    fig.text(0.01, 0.015, "teal = new stack   dashed orange = stock-shape control   violet = band keeper   "
+    fig.text(0.01, 0.015, f"teal = {name}   dashed orange = {tags[dashed]}   violet = band keeper   "
              "green = factory rubber (bead + floor flange sketched)   all sizes EST until measured",
              color=MUTED, fontsize=9)
     fig.tight_layout(rect=(0, 0.03, 1, 0.95))
@@ -133,14 +134,16 @@ def layout(cfg, views):
     P = cfg["build"]["pitch"]
     halves, _ = bs.build_keeper(lo)
     keeper = bs.to_trimesh(halves[0] + halves[1])
-    fig = plt.figure(figsize=(15, 7), facecolor=BG)
-    for k, (kind, ttl, el, az) in enumerate((("cand", f"{name} (new)", 22, -62), ("ctrl", "stock-shape control", 22, -62))):
-        ax = fig.add_subplot(1, 2, k + 1, projection="3d", facecolor=BG)
+    fig = plt.figure(figsize=(21, 7), facecolor=BG)
+    sets = (("cand", name, 22, -62), ("vent", cfg["venturi"]["name"] + " (venturi test)", 22, -62),
+            ("ctrl", "stock-shape control", 22, -62))
+    for k, (kind, ttl, el, az) in enumerate(sets):
+        ax = fig.add_subplot(1, 3, k + 1, projection="3d", facecolor=BG)
         for i, rn in enumerate(bs.RUNNERS):
             m = bs.build_stack(lo, rn, kind)[0]
             tm = bs.to_trimesh(m)
             tm.apply_translation([0, (i - 1) * P, 0])
-            _add_mesh(ax, tm, C_NEW if kind == "cand" else C_STOCK)
+            _add_mesh(ax, tm, {"cand": C_NEW, "vent": "#6fb7ff", "ctrl": C_STOCK}[kind])
             kt = keeper.copy()
             kt.apply_translation([0, (i - 1) * P, 0])
             _add_mesh(ax, kt, C_KEEP)
@@ -158,8 +161,40 @@ def layout(cfg, views):
     plt.close(fig)
 
 
+def venturi_cutaway(cfg, parts, views):
+    """Bore diameter along each runner, cut to crest: TE1 vs TE1V vs stock shape."""
+    fig, axs = plt.subplots(1, 3, figsize=(16, 4.6), facecolor=BG, sharey=True)
+    for ax, rn in zip(axs, bs.RUNNERS):
+        _style(ax)
+        for kind, col, ls, lab in (("ctrl", C_STOCK, "--", "stock shape"), ("cand", C_NEW, "-", cfg["candidate"]["name"]),
+                                   ("vent", "#6fb7ff", "-", cfg["venturi"]["name"])):
+            m, cl, rf, lip = parts[(kind, rn)]
+            s = np.linspace(0, cl.H - lip["un"], 300)
+            ax.plot(s, [2 * rf(x) for x in s], color=col, ls=ls, lw=2, label=lab)
+            # lip region: S-curve from neck to clear mouth
+            u = np.linspace(lip["un"], lip["rr"], 30)
+            rm, rnk, rr, un = lip["rm"], lip["rn"], lip["rr"], lip["un"]
+            d = [2 * (rnk + (rm - rnk) * (1 + math.cos(math.pi * (x - rr) / (un - rr))) / 2) if un > rr else 2 * rm for x in u]
+            ax.plot(cl.H - u, d, color=col, ls=ls, lw=2)
+        s_t, r_t = bs.venturi_throat(cfg, parts[("vent", rn)][1])
+        ax.annotate(f"throat {2 * r_t:.0f} mm", (s_t, 2 * r_t), (s_t - 8, 2 * r_t - 2.2), color=FG, fontsize=9,
+                    arrowprops=dict(arrowstyle="->", color=MUTED))
+        ax.set_title(f"{rn}", color=FG)
+        ax.set_xlabel("mm above the cut  (air flows right to left)", color=MUTED, fontsize=9)
+        ax.set_ylim(41, 58)
+    axs[0].set_ylabel("bore diameter (mm)", color=MUTED)
+    axs[0].legend(loc="upper left", facecolor=BG, edgecolor=GRID, labelcolor=FG, fontsize=9)
+    fig.suptitle("Bore along each runner: the venturi test set against TE1 and the stock shape (to the clear mouth)",
+                 color=FG, fontsize=13, x=0.01, ha="left")
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.savefig(os.path.join(views, "bore_profiles.png"), dpi=130, facecolor=BG)
+    plt.close(fig)
+
+
 def render(cfg, parts, halves, guide_halves, kinfo, views):
     sections(cfg, parts, halves[0], views)
+    sections(cfg, parts, halves[0], views, solid="vent", dashed="cand")
+    venturi_cutaway(cfg, parts, views)
     joint_detail(cfg, parts, views)
     layout(cfg, views)
     print("views written to", views)

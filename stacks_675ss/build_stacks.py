@@ -198,6 +198,19 @@ def cut_guide_profile(cfg):
 
 
 # ----------------------------------------------------------------------------------------------------------- stacks
+def lip_params(cfg, kind):
+    """(clear-mouth radius, neck radius, roll radius, neck depth) for each variant."""
+    if kind == "cand":
+        v = cfg["candidate"]
+        return v["clear_mouth"] / 2, v["neck"] / 2, v["lip_roll_radius"], v["neck_depth"]
+    if kind == "vent":
+        v = cfg["venturi"]
+        return v["clear_mouth"] / 2, v["neck"] / 2, v["lip_roll_radius"], v["neck_depth"]
+    rc = cfg["cut"]["bore_id"] / 2
+    rr = cfg["control"]["lip_roll_radius"]
+    return rc, rc, rr, rr + 2.0
+
+
 def runner_geometry(cfg, rn, kind):
     st, cand, B = cfg["stock_upper"], cfg["candidate"], cfg["build"]
     H0, th, T0 = st["length"][rn], st["bend_deg"][rn], st["top_straight"][rn]
@@ -206,10 +219,9 @@ def runner_geometry(cfg, rn, kind):
     if Lb <= 0:
         raise ValueError(f"{rn}: stock length {H0} too short for base {s0} + top straight {T0}")
     R = Lb / math.radians(th) if th > 0 else 0.0
-    d = cand["delta"][rn] if kind == "cand" else 0.0
+    d = cand["delta"][rn] if kind in ("cand", "vent") else 0.0      # the venturi set keeps TE1's lengths
     T = T0 + d
-    rr = cand["lip_roll_radius"] if kind == "cand" else cfg["control"]["lip_roll_radius"]
-    un = cand["neck_depth"] if kind == "cand" else rr + 2.0
+    _, _, rr, un = lip_params(cfg, kind)
     warn = []
     if T < un + 1.0:                                          # not enough straight under the lip: take it from the bend
         short = un + 1.0 - T
@@ -227,6 +239,8 @@ def radius_fn(cfg, cl, rn, kind):
     H = cl.H
     if kind == "ctrl":
         return lambda s: rc
+    if kind == "vent":
+        return venturi_radius_fn(cfg, cl)
     rn_, un, fl = cand["neck"] / 2, cand["neck_depth"], cand["neck_flat"]
     Ut = cand["taper_end_from_crest"][rn]
     rmc = cand["model_cut_bore"] / 2
@@ -246,6 +260,42 @@ def radius_fn(cfg, cl, rn, kind):
     return f
 
 
+def venturi_throat(cfg, cl):
+    v, rc = cfg["venturi"], cfg["cut"]["bore_id"] / 2
+    s_t = v["throat_at_frac"] * cl.H
+    r_t = (v["throat_d"] / 2) if v.get("throat_d") else rc
+    return s_t, r_t
+
+
+def venturi_radius_fn(cfg, cl):
+    """Neck -> smooth funnel down to the throat (half way between cut and crest) -> gentle diffuser -> back to the cut
+    bore before the keeper.  Every expansion in the flow direction stays under ~7 deg so the flow can stay attached."""
+    v, rc = cfg["venturi"], cfg["cut"]["bore_id"] / 2
+    H = cl.H
+    rn_, un = v["neck"] / 2, v["neck_depth"]
+    s_t, r_t = venturi_throat(cfg, cl)
+    r_d, L_d, s_ret = v["diffuser_d"] / 2, v["diffuser_len"], v["return_by"]
+    s_n = H - un                                              # neck station
+    s_d = s_t - L_d                                           # end of diffuser
+    if not (s_ret + 3.0 < s_d < s_t < s_n - 5.0):
+        raise ValueError(f"venturi does not fit: return {s_ret}, diffuser end {s_d:.1f}, throat {s_t:.1f}, neck {s_n:.1f}")
+
+    def cosb(x, a, b):                                        # 0 at a, 1 at b, zero slope at both ends
+        return (1 - math.cos(math.pi * min(max((x - a) / (b - a), 0.0), 1.0))) / 2
+
+    def f(s):
+        if s >= s_n:
+            return rn_
+        if s >= s_t:
+            return r_t + (rn_ - r_t) * cosb(s, s_t, s_n)        # funnel (contraction)
+        if s >= s_d:
+            return r_t + (r_d - r_t) * (1 - cosb(s, s_d, s_t))  # diffuser below the throat
+        if s >= s_ret:
+            return rc + (r_d - rc) * cosb(s, s_ret, s_d)        # gentle return to the cut bore
+        return rc
+    return f
+
+
 def build_stack(cfg, rn, kind):
     B, c, cand = cfg["build"], cfg["cut"], cfg["candidate"]
     n, step, t = B["segments"], B["station_step"], B["wall"]
@@ -253,12 +303,7 @@ def build_stack(cfg, rn, kind):
     cl, warn = runner_geometry(cfg, rn, kind)
     rf = radius_fn(cfg, cl, rn, kind)
     H = cl.H
-    if kind == "cand":
-        rm, rnk, rr, un = cand["clear_mouth"] / 2, cand["neck"] / 2, cand["lip_roll_radius"], cand["neck_depth"]
-    else:
-        rr = cfg["control"]["lip_roll_radius"]
-        rm = rnk = rc
-        un = rr + 2.0
+    rm, rnk, rr, un = lip_params(cfg, kind)
     lip, u_end = lip_profile(rm, rnk, rr, un, t)
     if u_end > cl.T + 2.5:
         warn.append(f"{rn}: lip underside reaches {u_end - cl.T:.1f} mm into the bend (fine below ~2.5 mm)")
@@ -313,6 +358,22 @@ def build_fitcheck(cfg):
 
 
 # ------------------------------------------------------------------------------------------------------------ output
+def inner_overhang(tm, cl, rf, un):
+    """Steepest down-facing angle (deg from vertical) of the bore surface below the lip, printed upright.
+    Above ~50 deg the inside of the bore would need supports."""
+    ss = np.linspace(0.0, cl.H - un, 400)
+    P = np.array([cl.frame(x)[0] for x in ss])
+    R = np.array([rf(x) for x in ss])
+    c = tm.triangles_center
+    d2 = ((c[:, None, :] - P[None, :, :]) ** 2).sum(-1)
+    k = d2.argmin(1)
+    inner = np.sqrt(d2[np.arange(len(c)), k]) < R[k] + 0.6
+    inner &= (k > 2) & (k < len(ss) - 3)
+    nz = tm.face_normals[inner, 2]
+    ang = np.degrees(np.arcsin(np.clip(-nz, 0.0, 1.0)))
+    return float(np.percentile(ang, 99.8)) if len(ang) else 0.0
+
+
 def export(m, path, place_on_bed=True):
     tm = to_trimesh(m)
     if place_on_bed:
@@ -332,7 +393,9 @@ def main(cfg_path):
     name = cfg["candidate"]["name"]
     rep, warns, parts = [], [], {}
     rep.append(f"675SS cut-line stacks - build report ({name})\n")
-    for kind, tag in (("cand", name), ("ctrl", "CTRL")):
+    vname = cfg["venturi"]["name"]
+    kinds = (("cand", name), ("vent", vname), ("ctrl", "CTRL"))
+    for kind, tag in kinds:
         for rn in RUNNERS:
             m, cl, rf, w, lip = build_stack(cfg, rn, kind)
             warns += w
@@ -343,6 +406,14 @@ def main(cfg_path):
                        f"R {cl.R:4.1f} (R/D {cl.R / max(2 * rf(cl.s0 + cl.Lb / 2), 1):.2f}) | top straight {cl.T:4.1f} | "
                        f"mouth {2 * lip['rm']:.1f} clear, crest {lip['crest_d']:.1f}, lip OD {lip['lip_od']:.1f} | "
                        f"smallest bore {dmin:.1f} | {tm.volume / 1000:.1f} cm3")
+            if kind == "vent":
+                v = cfg["venturi"]
+                s_t, r_t = venturi_throat(cfg, cl)
+                rep.append(f"      venturi: neck {v['neck']:.0f} -> throat {2 * r_t:.1f} mm at {s_t:.1f} mm above the cut "
+                           f"(area ratio {(v['neck'] / (2 * r_t)) ** 2:.2f}) -> {v['diffuser_d']:.0f} mm over "
+                           f"{v['diffuser_len']:.0f} mm -> {2 * cfg['cut']['bore_id'] / 2:.0f} mm by {v['return_by']:.0f} mm")
+            rep.append(f"      steepest overhang inside the bore, printed upright: "
+                       f"{inner_overhang(tm, cl, rf, lip['un']):.0f} deg from vertical")
     halves, kinfo = build_keeper(cfg)
     export(halves[0], os.path.join(out, "keeper_half.stl"))
     gh = build_cut_guide(cfg)
@@ -352,7 +423,7 @@ def main(cfg_path):
                f"band groove {kinfo['groove'][1] - kinfo['groove'][0]:.1f} mm wide; print 6 halves")
     # three-runner layout check (all runners assumed parallel, lean +x, pitch along y)
     P = cfg["build"]["pitch"]
-    for kind, tag in (("cand", name), ("ctrl", "CTRL")):
+    for kind, tag in kinds:
         placed = {rn: parts[(kind, rn)][0].translate([0, (i - 1) * P, 0]) for i, rn in enumerate(RUNNERS)}
         g1 = placed["L"].min_gap(placed["C"], 30.0)
         g2 = placed["C"].min_gap(placed["R"], 30.0)
