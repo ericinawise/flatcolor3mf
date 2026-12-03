@@ -7,6 +7,11 @@ photo/render estimate. **Nothing here has been fit-checked on the bike.** Measur
 
 ![sections](views/sections_TE1.png)
 
+> **Fine-grid re-check (Dec 2026):** TE1's modeled gain shrinks on finer grids, from +0.75 whp averaged over
+> 10,000–12,000 at the handoff's 1.6 mm grid to +0.08 at 0.5 mm. On the finest grid it loses about 0.4 whp at
+> 10,250–11,000 and keeps about +0.7 to +1.0 at 11,500–12,000. Treat TE1 as a top-end trade to confirm on the dyno,
+> not a proven gain. See `bell_study/RESULTS.md`.
+
 ## 1. The dimension that changes the build
 
 The model's 38 / 55 / 38 mm heights were set against **stock proxies of 45 / 39 / 45 mm** from cut to lip. Three
