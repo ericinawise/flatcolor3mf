@@ -155,3 +155,46 @@ stock length) gives the same 11–12k gain (+1.80) and loses slightly less at 10
   74 mm OD.
 - **The shortened outers can't keep the full stock bend.** The mouth would point a little more sideways.
 - **These are model results, not a dyno run.** Nothing here has been fit-checked.
+
+---
+
+# Race-band smoothing of X1 (track use, 9,000–12,000)
+
+![race band](charts/track_band.png)
+
+The goal was to keep as much of X1's top end as possible while filling its 10,000–11,000 hole, so the pull stays
+strong from where you land after a shift up to the top.
+
+**Search:**
+
+- **Extra designs:** 20 / 30 / 40 / 50 mm trumpets with a 64 mm crest, a 60 mm-crest trumpet, lengths in 4 mm
+  steps from −16 to +8, and "gap fillers" at +12 / +16.
+- **Scale:** about 150 designs per runner, combined into every left/centre/right set.
+- **Scoring:** the best 11–12k gain for each allowed dip size, then a track pick.
+- **Confirmation:** the candidates on the 0.5 mm grid every 125 rpm from 9,000 to 12,000, from 6,000 at 0.7 mm,
+  and on engine fits B–D.
+
+**Results** (0.5 mm grid, whp vs stock stacks on BT's scale):
+
+| Set | Runners (left / centre / right) | 11–12k | 10–12k | Deepest dip 9.5–11k | Peak |
+|---|---|---|---|---|---|
+| X1 | 64 mm trumpet −8 / at stock length / −8 | **+1.75** | −0.31 | **−2.86** | +3.25 at 11,750 |
+| TR2 | short trumpet −4 / medium trumpet +8 / 60 mm trumpet at stock length | +1.27 | +0.20 | −1.24 | +1.86 at 11,500 |
+| **TR1** | **the same 64 mm trumpet (30 mm long) on all three, +4 mm** | **+0.89** | **+0.27** | **−0.69** | **+1.24 at 11,500** |
+| TR0 | trumpet at stock length / S52 +16 / short trumpet −4 | +0.51 | +0.21 | −0.27 | +0.85 |
+
+From 6,000 to 9,000 at 0.7 mm the change is +0.08 to +0.13 for all three; the worst single point is −0.4 to −0.9
+at 6,000. On engine fits C and D, TR1 gives +0.82 / +0.90 over 11–12k with dips of about −0.5. Engine fit B moves
+the peak down, as it does for every trumpet set.
+
+**What it shows:**
+
+- **The trade is steady.** Each extra whp at 11,000–12,000 costs about 1.2–1.5 whp of dip at 10,000–11,000.
+- **TR1 is the best pull across the race band.** It tracks the stock curve through 9,500–11,000 within 0.7 whp.
+  Instead of flattening at 97.7 whp after 11,000 like stock, it keeps climbing to about 98.9 whp at
+  11,375–11,500. It uses one part design printed three times and sits only 4 mm taller than stock.
+- **X1 is the fastest at the very top** (about 100 whp), but its 3 whp hole at 10,500 is where you land after a
+  shift.
+
+All of these are model results, not dyno runs. The trumpet sets need a thin lip (about 2.5 mm roll radius) to keep
+the 64 mm crest within the 74 mm OD limit.

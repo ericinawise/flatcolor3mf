@@ -52,9 +52,10 @@ def _upper(shape):
         p = ell(56, 50, 12); p += taper(14, 50, 14)
     elif shape == "XS64":
         p = ell(64, 50, 14); p += taper(16, 50, 14)
-    elif shape in ("XH64", "XH64L"):
-        L = 30 if shape == "XH64" else 50
-        x = np.linspace(0, L, 60); p = list(zip(x, 45 * np.exp(np.log(64 / 45) * (L - x) / L)))
+    elif shape in ("XH64", "XH64L", "XH64S", "XH64M", "XH60"):
+        L = {"XH64": 30, "XH64L": 50, "XH64S": 20, "XH64M": 40, "XH60": 30}[shape]
+        Dc = 60 if shape == "XH60" else 64
+        x = np.linspace(0, L, 60); p = list(zip(x, 45 * np.exp(np.log(Dc / 45) * (L - x) / L)))
     elif shape == "XC25":
         L = 7.5 / np.tan(np.radians(25)); x = np.linspace(0, L, 30); p = list(zip(x, 45 + 2 * (L - x) * np.tan(np.radians(25))))
     elif shape == "XBB50":                 # big-bore runner: 64 -> 50 bell, 50 mm bore, then back to 45 at the cut
@@ -110,7 +111,10 @@ def dtag(d):
 def screen_jobs(dx, rpms):
     yield "OEM", {}, "A", None, dx
     for pos in ("L", "C"):
-        for s, v in itertools.product(SCREEN_SHAPES, DELTAS):
+        pairs = list(itertools.product(SCREEN_SHAPES, DELTAS))
+        if os.environ.get("SCREEN_PAIRS"):
+            pairs = [(a, int(b)) for a, b in (x.split(":") for x in os.environ["SCREEN_PAIRS"].split(","))]
+        for s, v in pairs:
             if s == "F" and v == 0:
                 continue
             if s.startswith("X") and profile("A", pos, (s, v)) is None:
