@@ -11,6 +11,13 @@
 > stays at or above stock through the band on every engine fit and costs almost nothing below. Print
 > `stl/TE2_stack_L/C/R.stl`.
 >
+> **Full-throttle 10,000–12,000 race pick: RS1** (Dec 2026, finest accuracy). It uses 64 mm trumpets +8 mm on
+> the left and centre and a 60 mm trumpet +8 mm on the right, all with the hose-clamp collar. It is the most even
+> pull across the band and stays at or above stock almost everywhere. Fully resolved, the model's net gain over
+> 10–12k is only about +0.1 whp for **any** stack set, so expect no dyno-visible gain from stacks alone (see
+> `opt_study/RESULTS.md`, RS1 section). Print `stl/RS1_stack_L/C/R.stl`, and use `stl/CTRLC_stack_*.stl` as the
+> control.
+>
 > **Track / race-band pick: TR1** (Dec 2026). It is the same 64 mm trumpet on all three runners, +4 mm, with a
 > **slotted hose-clamp collar** at the cut line instead of the keeper. Model: +0.9 whp over 11,000–12,000, peaking
 > at +1.2 around 11,500, with at most −0.7 at 10,000–10,500. It keeps pulling to about 98.9 whp where stock
@@ -92,6 +99,8 @@ the real stock length turns out to be.
 |---|---|---|---|
 | `stl/TE1_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | Upright on the flat base. 6 walls, 0.12–0.16 mm layers. Tree supports **outside only** (block the bore). Sand the lip roll and the first 15 mm inside with 400 grit |
 | `stl/MX1_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | **Recommended set** (`opt_study/RESULTS.md`). Each runner is different: left, centre and right files are not interchangeable |
+| `stl/RS1_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | **Race set for 10–12k**, with the hose-clamp collar. The right stack has the 60 mm trumpet |
+| `stl/CTRLC_stack_L.stl`, `_C`, `_R` | 1 each | same | Stock-shape control with the hose-clamp collar, for A-B dyno tests of any collar set |
 | `stl/TR1_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | **Track set**, with a built-in slotted collar and one hose clamp per stack (section 9). Print upright on the collar with a brim. The 2.8 mm inner seal ledge prints as a short overhang; add supports inside the collar only if it sags |
 | `stl/TE2_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | **Top-end set** for 10,500–12,000 (`opt_study/RESULTS.md`). The centre file differs from the outers |
 | `stl/TE1V_stack_L.stl`, `_C`, `_R` | 1 each | same | Venturi test set (section 8), same keepers |
@@ -208,8 +217,8 @@ TR1 attaches without the separate keeper:
 - **Fit check:** before the first ride, tighten the clamp and look down the bore. You should see no step at the
   cut, and the stack shouldn't rock. Re-check the clamp after the first heat cycle.
 
-Other sets can use the same collar: add `"base": "collar"` to each runner in their `sets` entry in
-`stack_config.json`.
+MX1, TE2, TR1, RS1 and CTRLC all use the collar (`"base": "collar"` on each runner in their `sets` entry). Any new
+set added to `stack_config.json` should do the same. TE1, TE1V and CTRL keep the original split keeper.
 
 ## Files
 

@@ -203,3 +203,64 @@ the 64 mm crest within the 74 mm OD limit.
 OD 72.1 mm, 5.2 mm between neighbouring lips) and a slotted hose-clamp collar at the cut line. See
 `views/sections_TR1.png` and `views/collar_detail.png`.
 
+
+---
+
+# RS1: best set for full-throttle 10,000–12,000 (finest accuracy)
+
+![race band](charts/race_band_final.png)
+
+**Goal:** the strongest pull across the whole 10,000–12,000 band at full throttle, as accurate as the model can
+make it.
+
+**Method:**
+
+1. All about 150 screened designs per runner were re-ranked by 10–12k average, with versions that put a floor on
+   the worst rpm.
+2. The finalists ran head-to-head with MX1 / TE2 / TR1 / TR2 / X1 on the 0.5 mm grid, every 125 rpm from 9,000 to
+   12,000.
+3. The top sets were then re-run on 0.35 mm and 0.25 mm grids and on engine fits B–D, and extrapolated to a fully
+   resolved grid.
+
+**Head-to-head** (0.5 mm grid, whp vs stock stacks on BT's curve):
+
+| Set | 10–12k | 10–11k | 11–12k | Worst in band |
+|---|---|---|---|---|
+| RS2: 64 mm trumpets +8 / +12 / +8 | +0.36 | +0.77 | −0.04 | −0.34 |
+| **RS1: 64 mm trumpets +8 (L, C), 60 mm trumpet +8 (R)** | **+0.34** | +0.56 | +0.11 | **−0.06** |
+| RS4: 64 mm trumpets +12 on all three | +0.34 | +1.21 | −0.53 | −0.95 |
+| TR1 | +0.27 | −0.36 | +0.89 | −0.69 |
+| TE2 | +0.25 | −0.02 | +0.51 | −0.25 |
+| MX1 | +0.21 | +0.86 | −0.45 | −0.87 |
+| X1 | −0.31 | −2.37 | +1.75 | −2.86 |
+
+**Accuracy check** (engine fit A, 10–12k average at 10.0 / 10.5 / 11.0 / 11.5 / 12.0k):
+
+| Grid | 0.7 mm | 0.5 mm | 0.35 mm | 0.25 mm | Fully resolved (extrapolated) |
+|---|---|---|---|---|---|
+| RS1 | +0.46 | +0.33 | +0.23 | +0.17 | **+0.09** |
+| RS2 | +0.48 | +0.34 | +0.24 | +0.18 | +0.09 |
+| TR1 | +0.40 | +0.27 | +0.17 | +0.12 | +0.04 |
+
+Fully resolved, RS1 is +0.18 / +0.32 / +0.17 / −0.21 / −0.04 whp at 10 / 10.5 / 11 / 11.5 / 12k. TR1 is
+−0.65 / −0.80 / +0.04 / +1.07 / +0.32.
+
+On engine fits C and D, RS1 averages +0.44 / +0.47 over 10–12k at 0.7 mm, with no point below stock. Engine fit B
+gives +0.27.
+
+**What it means:**
+
+- **No net gain across the band.** Once the model is fully resolved, no stack set adds a meaningful average gain
+  across 10,000–12,000. The best is about +0.1 whp, far below dyno resolution. The factory runners are already
+  tuned close to optimal for this band.
+- **Stacks can only move power within the band.** RS1 stays at or just above stock almost everywhere, making it
+  the most even pull. TR1 is the only set whose gain held up on finer grids: about +1 whp at 11,500, paid for with
+  about −0.7 to −0.8 at 10,000–10,500.
+- **Earlier numbers were inflated by the grid.** The gains reported at 0.9–0.7 mm for every set (MX1, TE2, TR1,
+  RS) shrink by about a half to three-quarters when fully resolved.
+- **The bigger levers are elsewhere.** Cooler intake air, a custom dyno tune on your bike, and the exhaust are
+  each worth more in this band than any stack shape.
+
+**Built:** RS1 is in `stl/RS1_stack_L/C/R.stl`, with the hose-clamp collar. All optimised sets (MX1, TE2, TR1,
+RS1) now use the collar, and `stl/CTRLC_stack_*.stl` is the stock-shape control with the same collar for dyno
+A-B tests.
