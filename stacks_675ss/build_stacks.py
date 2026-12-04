@@ -201,7 +201,7 @@ def cut_guide_profile(cfg):
 # ----------------------------------------------------------------------------------------------------------- stacks
 SET_SHAPES = {"S48": (48.0, 46.0, 6.0), "S52": (52.0, 49.0, 10.0), "S56": (56.0, 50.0, 12.0), "S60": (60.0, 48.0, 12.0)}
 MODEL_STOCK_H = {"L": 45.0, "C": 39.0, "R": 45.0}          # cut-to-lip of stock in the model frame
-HORNS = {"H64": (64.0, 30.0)}                                # exponential trumpet: crest diameter, flare length (mm)
+HORNS = {"H64": (64.0, 30.0), "H60": (60.0, 30.0)}                                # exponential trumpet: crest diameter, flare length (mm)
 
 
 def horn_r(shape, u):
