@@ -112,3 +112,46 @@ From 3,000 to 6,000 the change is −0.01 whp, which is nothing.
 anywhere else. The gain is small: about **+0.4 to +0.5 whp** across the band and about **+0.7 to +0.8** at
 11,250–11,500. That is at the limit of what a dyno can see, so test it with control / TE2 / control, 4 pulls each,
 and judge it on the 10,750–11,750 average.
+
+---
+
+# X1: maximum 11,000–12,000 gain, losses ignored (for information)
+
+![X1 on BT's run](charts/x1_on_bt.png)
+
+The goal here was to see how much power the stacks alone could find at 11,000–12,000. Losses at any other rpm
+were allowed. The only constraints were that everything fits in the box: lip OD of 74 mm or less, and no taller
+than stock +8 mm.
+
+**Search:**
+
+- **Shapes:** 64 mm exponential trumpets (30 and 50 mm long), 48–64 mm bells, a 25° cone, and 50 and 55 mm
+  big-bore runners.
+- **Lengths:** from stock −40 mm (only about 25 mm of stack left above the cut) to +8 mm.
+- **Runs:** a single-runner screen at 0.9 mm every 250 rpm from 10,000 to 12,000, a ranking purely on the
+  11–12k average, a full-set check from 6,000 to 12,000 at 0.7 mm, then confirmation at 0.5 mm and on engine
+  fits B–D.
+
+**Winner X1:** 64 mm trumpets (45 → 64 mm over 30 mm) on all three runners, with the outers 8 mm shorter than
+stock and the centre at stock length. The shortest runners (−24 to −40) overshot the band and lost.
+
+| Check | 11–12k avg | Peak gain | 10–11k | 6–10k | Worst |
+|---|---|---|---|---|---|
+| Engine A, 0.7 mm | **+1.81** | **+3.28 at 11,750** | −2.19 | about 0 (swings of ±1.5 to 2) | −2.71 at 10,500 |
+| Engine A, 0.5 mm | **+1.70** | **+3.25 at 11,750** | −2.34 | — | −2.86 at 10,500 |
+| Engine C | +1.72 | +2.49 | −1.45 | — | −2.20 |
+| Engine D | +1.61 | +2.84 | −1.81 | — | −2.15 |
+| Engine B | −0.46 | +2.91 at 10,500 | +2.20 | — | −0.93 |
+
+On BT's scale, peak power goes from **97.8 whp at 11,000 to about 100.0–100.1 whp at 11,500**. That is about
++2.2–2.3 whp, or +2.3 %, and the peak moves 500 rpm higher. The longer-trumpet variant X2 (50 mm trumpets, all at
+stock length) gives the same 11–12k gain (+1.80) and loses slightly less at 10–11k (−1.86).
+
+**Caveats:**
+
+- **The peak position depends on the engine fit.** Engine fit B, with different valve timing, puts the whole peak
+  at 10,500. The real cam timing decides where it lands.
+- **The trumpet needs a thin lip.** With a 64 mm crest, the rolled lip can only be about 2.5 mm radius to stay at
+  74 mm OD.
+- **The shortened outers can't keep the full stock bend.** The mouth would point a little more sideways.
+- **These are model results, not a dyno run.** Nothing here has been fit-checked.

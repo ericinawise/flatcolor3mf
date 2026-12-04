@@ -36,11 +36,62 @@ def original(case, h):
     return np.column_stack((x + (h - 45) * t / 1000, d)).tolist()
 
 
+def _upper(shape):
+    """Upper (above-cut) section from the lip down, (x_mm, d_mm), ending on 45 mm.  Extreme-study shapes."""
+    t = np.linspace(0, np.pi / 2, 40)
+    def ell(m, n, f):                      # quarter ellipse m -> n over f (radial tangent at the lip)
+        return list(zip(f * (1 - np.cos(t)), n + (m - n) * (1 - np.sin(t))))
+    def taper(x0, n, L):                   # smoothstep n -> 45 over L
+        u = np.linspace(0, 1, 30)[1:]
+        return list(zip(x0 + L * u, n + (45 - n) * u * u * (3 - 2 * u)))
+    if shape == "XS48":
+        p = ell(48, 46, 6); p += taper(8, 46, 4)
+    elif shape == "XS52":
+        p = ell(52, 49, 10); p += taper(12, 49, 12)
+    elif shape == "XS56":
+        p = ell(56, 50, 12); p += taper(14, 50, 14)
+    elif shape == "XS64":
+        p = ell(64, 50, 14); p += taper(16, 50, 14)
+    elif shape in ("XH64", "XH64L"):
+        L = 30 if shape == "XH64" else 50
+        x = np.linspace(0, L, 60); p = list(zip(x, 45 * np.exp(np.log(64 / 45) * (L - x) / L)))
+    elif shape == "XC25":
+        L = 7.5 / np.tan(np.radians(25)); x = np.linspace(0, L, 30); p = list(zip(x, 45 + 2 * (L - x) * np.tan(np.radians(25))))
+    elif shape == "XBB50":                 # big-bore runner: 64 -> 50 bell, 50 mm bore, then back to 45 at the cut
+        p = ell(64, 50, 14); p += [(16 + 30 * u, 50) for u in np.linspace(0, 1, 12)[1:]]; p += taper(46, 50, 10)
+    elif shape == "XBB55":
+        p = ell(66, 55, 12); p += [(14 + 30 * u, 55) for u in np.linspace(0, 1, 12)[1:]]; p += taper(44, 55, 15)
+    else:
+        raise ValueError(shape)
+    p = np.array(p)
+    p = p[np.argsort(p[:, 0], kind="stable")]
+    keep = np.concatenate([[True], np.diff(p[:, 0]) > 1e-6])
+    return p[keep]
+
+
+def xprofile(case, pos, shape, d):
+    """Runner = extreme upper section + straight 45 mm + the stock tail (TB, port), total length = stock + d."""
+    base = np.array(original(case, STOCK_H[pos])) * 1000
+    i = np.where(base[:, 1] < 44.99)[0]
+    i = i[base[i, 0] > 20][0]                # start of the 45 -> 42 contraction before the throttle body
+    x_tail = base[i - 1, 0]
+    up = _upper(shape)
+    Lu = up[-1, 0]
+    if Lu > x_tail + d - 1:
+        return None
+    tail = base[i - 1:].copy(); tail[:, 0] += d
+    pts = np.vstack([up, [[x_tail + d - 0.5, 45.0]] if x_tail + d - 0.5 > Lu + 0.5 else np.empty((0, 2)), tail])
+    keep = np.concatenate([[True], np.diff(pts[:, 0]) > 1e-6])
+    return (pts[keep] / 1000).tolist()
+
+
 def profile(case, pos, design):
     """design = (shape, delta) or None for factory."""
     if design is None:
         return original(case, STOCK_H[pos])
     shape, d = design
+    if shape.startswith("X"):
+        return xprofile(case, pos, shape, d)
     h = STOCK_H[pos] + d
     return original(case, h) if shape == "F" else stack(case, h, *SHAPES[shape])
 
@@ -61,6 +112,8 @@ def screen_jobs(dx, rpms):
     for pos in ("L", "C"):
         for s, v in itertools.product(SCREEN_SHAPES, DELTAS):
             if s == "F" and v == 0:
+                continue
+            if s.startswith("X") and profile("A", pos, (s, v)) is None:
                 continue
             yield None, {pos: (s, v)}, "A", None, dx
 
