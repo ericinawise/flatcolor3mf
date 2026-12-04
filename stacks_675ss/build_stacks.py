@@ -198,8 +198,23 @@ def cut_guide_profile(cfg):
 
 
 # ----------------------------------------------------------------------------------------------------------- stacks
-def lip_params(cfg, kind):
+SET_SHAPES = {"S48": (48.0, 46.0, 6.0), "S52": (52.0, 49.0, 10.0), "S56": (56.0, 50.0, 12.0), "S60": (60.0, 48.0, 12.0)}
+MODEL_STOCK_H = {"L": 45.0, "C": 39.0, "R": 45.0}          # cut-to-lip of stock in the model frame
+
+
+def set_runner(cfg, kind, rn):
+    return cfg["sets"][kind[4:]][rn]
+
+
+def lip_params(cfg, kind, rn=None):
     """(clear-mouth radius, neck radius, roll radius, neck depth) for each variant."""
+    if kind.startswith("set:"):
+        sr = set_runner(cfg, kind, rn)
+        if sr["shape"] != "F":
+            m, n, f = SET_SHAPES[sr["shape"]]
+            rr = min((74.0 - m) / 4.0, max(2.5, f - 3.0))  # rolled lip, OD never above the stock 74 mm
+            return m / 2, n / 2, rr, f
+        kind = "ctrl"
     if kind == "cand":
         v = cfg["candidate"]
         return v["clear_mouth"] / 2, v["neck"] / 2, v["lip_roll_radius"], v["neck_depth"]
@@ -219,9 +234,12 @@ def runner_geometry(cfg, rn, kind):
     if Lb <= 0:
         raise ValueError(f"{rn}: stock length {H0} too short for base {s0} + top straight {T0}")
     R = Lb / math.radians(th) if th > 0 else 0.0
-    d = cand["delta"][rn] if kind in ("cand", "vent") else 0.0      # the venturi set keeps TE1's lengths
+    if kind.startswith("set:"):
+        d = set_runner(cfg, kind, rn)["delta"]
+    else:
+        d = cand["delta"][rn] if kind in ("cand", "vent") else 0.0  # the venturi set keeps TE1's lengths
     T = T0 + d
-    _, _, rr, un = lip_params(cfg, kind)
+    _, _, rr, un = lip_params(cfg, kind, rn)
     warn = []
     if T < un + 1.0:                                          # not enough straight under the lip: take it from the bend
         short = un + 1.0 - T
@@ -241,6 +259,27 @@ def radius_fn(cfg, cl, rn, kind):
         return lambda s: rc
     if kind == "vent":
         return venturi_radius_fn(cfg, cl)
+    if kind.startswith("set:"):
+        sr = set_runner(cfg, kind, rn)
+        if sr["shape"] == "F":
+            return lambda s: rc
+        m, n, f = SET_SHAPES[sr["shape"]]
+        a, b = f + 2.0, MODEL_STOCK_H[rn] + sr["delta"] - 3.0   # smoothstep neck -> 45 between these depths (model)
+        rmc = 22.5
+
+        def g(s):
+            u = H - s
+            if u <= a:
+                r = n / 2
+            elif u <= b:
+                t = (u - a) / (b - a)
+                r = n / 2 + (rmc - n / 2) * t * t * (3 - 2 * t)
+            else:
+                r = rmc
+            if abs(rc - rmc) > 1e-3 and s < 8.0:
+                r += (rc - rmc) * (1 + math.cos(math.pi * max(s, 0.0) / 8.0)) / 2
+            return r
+        return g
     rn_, un, fl = cand["neck"] / 2, cand["neck_depth"], cand["neck_flat"]
     Ut = cand["taper_end_from_crest"][rn]
     rmc = cand["model_cut_bore"] / 2
@@ -303,7 +342,7 @@ def build_stack(cfg, rn, kind):
     cl, warn = runner_geometry(cfg, rn, kind)
     rf = radius_fn(cfg, cl, rn, kind)
     H = cl.H
-    rm, rnk, rr, un = lip_params(cfg, kind)
+    rm, rnk, rr, un = lip_params(cfg, kind, rn)
     lip, u_end = lip_profile(rm, rnk, rr, un, t)
     if u_end > cl.T + 2.5:
         warn.append(f"{rn}: lip underside reaches {u_end - cl.T:.1f} mm into the bend (fine below ~2.5 mm)")
@@ -394,7 +433,7 @@ def main(cfg_path):
     rep, warns, parts = [], [], {}
     rep.append(f"675SS cut-line stacks - build report ({name})\n")
     vname = cfg["venturi"]["name"]
-    kinds = (("cand", name), ("vent", vname), ("ctrl", "CTRL"))
+    kinds = (("cand", name), ("vent", vname), ("ctrl", "CTRL")) + tuple((f"set:{k}", k) for k in cfg.get("sets", {}))
     for kind, tag in kinds:
         for rn in RUNNERS:
             m, cl, rf, w, lip = build_stack(cfg, rn, kind)
