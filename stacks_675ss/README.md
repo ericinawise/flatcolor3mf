@@ -5,6 +5,11 @@
 > peaks at about +1.1 to +1.5 whp around 10,000–10,500 and gives up about 0.4–0.9 whp at 11,000–11,500. Print
 > `stl/MX1_stack_L/C/R.stl` with the same keepers. Details and the comparison on BT's best run are in
 > `opt_study/RESULTS.md`. TE1 and TE1V are kept for reference.
+>
+> **Top-end pick: TE2** (target 10,500–12,000): left S52 at stock length, centre S56 +8 mm, right S52 at stock
+> length. Model: about +0.4 to +0.5 whp across 10,500–12,000, peaking at +0.7 to +0.8 around 11,250–11,500. It
+> stays at or above stock through the band on every engine fit and costs almost nothing below. Print
+> `stl/TE2_stack_L/C/R.stl`.
 
 New velocity stacks that attach at the green cut line on each factory rubber runner. Each one is held by a split
 keeper that a boot band closes. The direction comes from the cut-line handoff. TE1 is the 38/55/38 top-end candidate,
@@ -81,6 +86,7 @@ the real stock length turns out to be.
 |---|---|---|---|
 | `stl/TE1_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | Upright on the flat base. 6 walls, 0.12–0.16 mm layers. Tree supports **outside only** (block the bore). Sand the lip roll and the first 15 mm inside with 400 grit |
 | `stl/MX1_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | **Recommended set** (`opt_study/RESULTS.md`). Each runner is different: left, centre and right files are not interchangeable |
+| `stl/TE2_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | **Top-end set** for 10,500–12,000 (`opt_study/RESULTS.md`). The centre file differs from the outers |
 | `stl/TE1V_stack_L.stl`, `_C`, `_R` | 1 each | same | Venturi test set (section 8), same keepers |
 | `stl/CTRL_stack_L.stl`, `_C`, `_R` | 1 each | same | Control set (section 7) |
 | `stl/keeper_half.stl` | 6 | ASA or PA-CF, 100 % | Upright as exported, no supports |
@@ -132,7 +138,7 @@ sharp blade wet with soapy water flat along the guide's top face.
 1. Original uncut box: 4 pulls.
 2. Donor box with **CTRL**: 4 pulls. This should match step 1 within noise. If it's lower, the joint is leaking or
    stepped. Fix that first.
-3. Donor box with **MX1** (or TE1): 4 pulls.
+3. Donor box with **TE2** (top end) or **MX1** (10–10.5k): 4 pulls.
 4. Donor box with **TE1V** (venturi): 4 pulls. Judge it against TE1, since the venturi is the only difference.
 5. Donor box with **CTRL** again: 4 pulls.
 

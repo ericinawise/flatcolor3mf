@@ -14,8 +14,9 @@ from fast import fast
 C = json.load(open(os.path.join(SIM, "Runner_inputs.json")))
 STOCK_H = {"L": 45, "C": 39, "R": 45}
 K = 0.05
-SHAPES = {"F": None, "S52": (52, 49, 10), "S56": (56, 50, 12), "S60": (60, 48, 12), "S48": (48, 46, 6)}
-DELTAS = (-20, -14, -8, -4, 0, 4, 8, 12, 16, 20)
+SHAPES = {"F": None, "S52": (52, 49, 10), "S56": (56, 50, 12), "S60": (60, 48, 12), "S48": (48, 46, 6), "S64": (64, 50, 14)}
+DELTAS = tuple(int(x) for x in os.environ.get("SCREEN_DELTAS", "-20,-14,-8,-4,0,4,8,12,16,20").split(","))
+SCREEN_SHAPES = os.environ.get("SCREEN_SHAPES", "F,S52,S56,S60,S48").split(",")
 
 
 def stack(case, h, m, n, f):
@@ -58,7 +59,7 @@ def dtag(d):
 def screen_jobs(dx, rpms):
     yield "OEM", {}, "A", None, dx
     for pos in ("L", "C"):
-        for s, v in itertools.product(SHAPES, DELTAS):
+        for s, v in itertools.product(SCREEN_SHAPES, DELTAS):
             if s == "F" and v == 0:
                 continue
             yield None, {pos: (s, v)}, "A", None, dx
@@ -69,11 +70,12 @@ if __name__ == "__main__":
     seq = []
     if mode == "screen":
         dx = float(os.environ.get("DX", "0.9"))
-        rpms = list(range(6000, 12001, 500))
+        a, b, st = (int(x) for x in os.environ.get("SCREEN_RPM", "6000,12000,500").split(","))
+        rpms = list(range(a, b + 1, st))
         for _, d, case, _, _ in screen_jobs(dx, rpms):
             for r in rpms:
                 seq.append((dtag(d), d, case, r, dx))
-        out = f"opt_screen_{dx}.csv"
+        out = os.environ.get("SCREEN_OUT", f"opt_screen_{dx}.csv")
     else:                                  # combo: json list of {"L":[shape,delta],...}, cases, grids, rpm range
         spec = json.load(open(sys.argv[3]))
         for d, case, dx, r in itertools.product(spec["sets"] + [{}], spec["cases"], spec["grids"],

@@ -65,3 +65,50 @@ Over 3,000–12,000 at 0.7 mm the average is +0.17 whp: 3–6k +0.09, 6–9k +0.
   left runner is 12 mm taller than stock.
 - **Dyno test:** donor box with the CTRL set, then MX1, then CTRL again, 4 pulls each, with wideband logged. Look
   at 9,500–10,500 for the gain and 11,000–11,500 for the cost.
+
+---
+
+# TE2: best set for 10,500–12,000 rpm (fine grid)
+
+![TE2 on BT's run](charts/te2_on_bt.png)
+
+| Runner | Bell | Length vs stock | Lip OD |
+|---|---|---|---|
+| Left | S52: 52 mm mouth, 49 mm neck, 10 mm blend | **0 (stock length)** | 74 mm |
+| Centre | S56: 56 mm mouth, 50 mm neck, 12 mm blend | **+8 mm** | 74 mm |
+| Right | S52 | **0 (stock length)** | 74 mm |
+
+![TE2 sections](charts/sections_TE2.png)
+
+**How it was found:**
+
+1. **Single-runner screen.** Every 250 rpm from 10,000 to 12,000 at 0.9 mm. It covered 53 designs per position:
+   the factory shape and five bells (48–64 mm mouths), from −26 to +8 mm.
+2. **Ranking.** Sets were scored by their average over 10,500–12,000, with every point in that band required to be
+   at or above stock.
+3. **Full-set check at 0.7 mm.** The top five sets were run every 250 rpm from 6,000 to 12,000.
+4. **Confirmation of TE2** on the 0.5 mm grid, on engine fits B–D, and down to 3,000 rpm.
+
+Very short runners (−20 and −26 mm) did not win. The best sets sit near stock length with a slightly bigger mouth
+and a slightly longer centre.
+
+| Check | 10.5–12k avg | Lowest point in band | 9–10.5k | 6–9k | Peak |
+|---|---|---|---|---|---|
+| Engine A, 0.7 mm | **+0.53** | +0.06 | −0.10 | +0.12 | +0.81 at 11,250 |
+| Engine A, 0.5 mm | **+0.39** | −0.10 at 10,500 | −0.12 | +0.09 | +0.66 at 11,500 |
+| Engine B, 0.7 mm | +0.23 | +0.12 | +0.46 | +0.03 | +0.76 at 10,000 |
+| Engine C, 0.7 mm | +0.52 | +0.24 | +0.01 | +0.12 | +0.72 at 11,250 |
+| Engine D, 0.7 mm | +0.52 | +0.15 | −0.04 | +0.12 | +0.76 at 11,250 |
+
+From 3,000 to 6,000 the change is −0.01 whp, which is nothing.
+
+**Other sets in the same 10.5–12k band** (engine A, 0.7 mm):
+
+- All S52, centre +4: +0.56, but dips to −0.13 at 10,500 and −0.33 at 10,000.
+- TE1: +0.35, strongest at 11,750–12,000, loses 10,250–11,000.
+- MX1: −0.01.
+
+**What it means:** TE2 is the strongest set the model finds for 10,500–12,000, and it costs almost nothing
+anywhere else. The gain is small: about **+0.4 to +0.5 whp** across the band and about **+0.7 to +0.8** at
+11,250–11,500. That is at the limit of what a dyno can see, so test it with control / TE2 / control, 4 pulls each,
+and judge it on the 10,750–11,750 average.
