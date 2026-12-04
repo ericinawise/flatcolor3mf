@@ -69,7 +69,7 @@ def sections(cfg, parts, keeper_half, views, solid="cand", dashed="ctrl"):
         ax.plot(pc[:, 0], pc[:, 2], color=C_NEW, lw=0.7, ls=":")
         ax.axhline(0, color=FG, lw=0.6, ls=(0, (4, 3)))
         ax.text(-58, 1.2, "cut", color=FG, fontsize=8)
-        d = cfg["candidate"]["delta"][rn]
+        d = cl.H - cl0.H
         ax.set_title(f"{rn}:  {name} {cl.H:.1f} mm  (stock {cl0.H:.1f}, {d:+.0f})", color=FG, fontsize=11)
         ax.set_aspect("equal")
         ax.set_xlim(-60, 95)
