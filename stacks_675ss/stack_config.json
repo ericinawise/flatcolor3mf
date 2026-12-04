@@ -49,9 +49,14 @@
 
   "sets": {
     "MX1": {"_note": "Fine-grid optimised set (Dec 2026): each runner its own bell and length change from stock.",
-            "L": {"shape": "S48", "delta": 12}, "C": {"shape": "S52", "delta": 8}, "R": {"shape": "S52", "delta": 4}},
+            "L": {"shape": "S48", "delta": 12, "base": "collar"}, "C": {"shape": "S52", "delta": 8, "base": "collar"},
+            "R": {"shape": "S52", "delta": 4, "base": "collar"}},
     "TE2": {"_note": "Fine-grid optimised for 10,500-12,000 rpm (Dec 2026).",
-            "L": {"shape": "S52", "delta": 0}, "C": {"shape": "S56", "delta": 8}, "R": {"shape": "S52", "delta": 0}},
+            "L": {"shape": "S52", "delta": 0, "base": "collar"}, "C": {"shape": "S56", "delta": 8, "base": "collar"},
+            "R": {"shape": "S52", "delta": 0, "base": "collar"}},
+    "CTRLC": {"_note": "Stock-shape control with the same hose-clamp collar, for dyno A-B tests of any collar set.",
+            "L": {"shape": "F", "delta": 0, "base": "collar"}, "C": {"shape": "F", "delta": 0, "base": "collar"},
+            "R": {"shape": "F", "delta": 0, "base": "collar"}},
     "TR1": {"_note": "Race-band set (Dec 2026): the same 64 mm trumpet on all three, +4 mm, with the slotted hose-clamp collar.",
             "L": {"shape": "H64", "delta": 4, "base": "collar"}, "C": {"shape": "H64", "delta": 4, "base": "collar"},
             "R": {"shape": "H64", "delta": 4, "base": "collar"}}
