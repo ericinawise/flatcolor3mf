@@ -47,6 +47,11 @@
     "return_by": 6.0
   },
 
+  "sets": {
+    "MX1": {"_note": "Fine-grid optimised set (Dec 2026): each runner its own bell and length change from stock.",
+            "L": {"shape": "S48", "delta": 12}, "C": {"shape": "S52", "delta": 8}, "R": {"shape": "S52", "delta": 4}}
+  },
+
   "control": {
     "_note": "Printed copy of the stock top with the same joint, so the joint can be tested on its own.",
     "lip_roll_radius": 7.25

@@ -47,6 +47,7 @@ def _style(ax):
 
 def sections(cfg, parts, keeper_half, views, solid="cand", dashed="ctrl"):
     tags = {"cand": cfg["candidate"]["name"], "vent": cfg["venturi"]["name"], "ctrl": "stock-shape control"}
+    tags.update({f"set:{k}": k for k in cfg.get("sets", {})})
     name = tags[solid]
     fig, axs = plt.subplots(1, 3, figsize=(16, 7.6), facecolor=BG)
     out, inner = _rubber_outline(cfg)
@@ -134,16 +135,17 @@ def layout(cfg, views):
     P = cfg["build"]["pitch"]
     halves, _ = bs.build_keeper(lo)
     keeper = bs.to_trimesh(halves[0] + halves[1])
-    fig = plt.figure(figsize=(21, 7), facecolor=BG)
+    fig = plt.figure(figsize=(7 * (3 + len(cfg.get("sets", {}))), 7), facecolor=BG)
     sets = (("cand", name, 22, -62), ("vent", cfg["venturi"]["name"] + " (venturi test)", 22, -62),
-            ("ctrl", "stock-shape control", 22, -62))
+            ("ctrl", "stock-shape control", 22, -62)) + tuple((f"set:{k}", f"{k} (optimised set)", 22, -62)
+                                                              for k in cfg.get("sets", {}))
     for k, (kind, ttl, el, az) in enumerate(sets):
-        ax = fig.add_subplot(1, 3, k + 1, projection="3d", facecolor=BG)
+        ax = fig.add_subplot(1, len(sets), k + 1, projection="3d", facecolor=BG)
         for i, rn in enumerate(bs.RUNNERS):
             m = bs.build_stack(lo, rn, kind)[0]
             tm = bs.to_trimesh(m)
             tm.apply_translation([0, (i - 1) * P, 0])
-            _add_mesh(ax, tm, {"cand": C_NEW, "vent": "#6fb7ff", "ctrl": C_STOCK}[kind])
+            _add_mesh(ax, tm, {"cand": C_NEW, "vent": "#6fb7ff", "ctrl": C_STOCK}.get(kind, "#c792ea"))
             kt = keeper.copy()
             kt.apply_translation([0, (i - 1) * P, 0])
             _add_mesh(ax, kt, C_KEEP)
@@ -194,6 +196,8 @@ def venturi_cutaway(cfg, parts, views):
 def render(cfg, parts, halves, guide_halves, kinfo, views):
     sections(cfg, parts, halves[0], views)
     sections(cfg, parts, halves[0], views, solid="vent", dashed="cand")
+    for k in cfg.get("sets", {}):
+        sections(cfg, parts, halves[0], views, solid=f"set:{k}", dashed="ctrl")
     venturi_cutaway(cfg, parts, views)
     joint_detail(cfg, parts, views)
     layout(cfg, views)
