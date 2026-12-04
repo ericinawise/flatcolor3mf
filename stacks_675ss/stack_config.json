@@ -51,7 +51,10 @@
     "MX1": {"_note": "Fine-grid optimised set (Dec 2026): each runner its own bell and length change from stock.",
             "L": {"shape": "S48", "delta": 12}, "C": {"shape": "S52", "delta": 8}, "R": {"shape": "S52", "delta": 4}},
     "TE2": {"_note": "Fine-grid optimised for 10,500-12,000 rpm (Dec 2026).",
-            "L": {"shape": "S52", "delta": 0}, "C": {"shape": "S56", "delta": 8}, "R": {"shape": "S52", "delta": 0}}
+            "L": {"shape": "S52", "delta": 0}, "C": {"shape": "S56", "delta": 8}, "R": {"shape": "S52", "delta": 0}},
+    "TR1": {"_note": "Race-band set (Dec 2026): the same 64 mm trumpet on all three, +4 mm, with the slotted hose-clamp collar.",
+            "L": {"shape": "H64", "delta": 4, "base": "collar"}, "C": {"shape": "H64", "delta": 4, "base": "collar"},
+            "R": {"shape": "H64", "delta": 4, "base": "collar"}}
   },
 
   "control": {
@@ -72,6 +75,9 @@
     "band_width": 9.0,
     "band_groove_depth": 0.8,
     "pitch": 77.0,
+    "collar_wall": 2.0,
+    "collar_slots": 8,
+    "collar_slot_width": 1.2,
     "segments": 96,
     "station_step": 0.7
   }

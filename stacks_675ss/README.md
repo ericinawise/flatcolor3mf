@@ -10,6 +10,12 @@
 > length. Model: about +0.4 to +0.5 whp across 10,500–12,000, peaking at +0.7 to +0.8 around 11,250–11,500. It
 > stays at or above stock through the band on every engine fit and costs almost nothing below. Print
 > `stl/TE2_stack_L/C/R.stl`.
+>
+> **Track / race-band pick: TR1** (Dec 2026). It is the same 64 mm trumpet on all three runners, +4 mm, with a
+> **slotted hose-clamp collar** at the cut line instead of the keeper. Model: +0.9 whp over 11,000–12,000, peaking
+> at +1.2 around 11,500, with at most −0.7 at 10,000–10,500. It keeps pulling to about 98.9 whp where stock
+> flattens at 97.7. Print `stl/TR1_stack_L/C/R.stl`. Details are in `opt_study/RESULTS.md` (race-band section) and
+> section 9 below.
 
 New velocity stacks that attach at the green cut line on each factory rubber runner. Each one is held by a split
 keeper that a boot band closes. The direction comes from the cut-line handoff. TE1 is the 38/55/38 top-end candidate,
@@ -86,6 +92,7 @@ the real stock length turns out to be.
 |---|---|---|---|
 | `stl/TE1_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | Upright on the flat base. 6 walls, 0.12–0.16 mm layers. Tree supports **outside only** (block the bore). Sand the lip roll and the first 15 mm inside with 400 grit |
 | `stl/MX1_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | **Recommended set** (`opt_study/RESULTS.md`). Each runner is different: left, centre and right files are not interchangeable |
+| `stl/TR1_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | **Track set**, with a built-in slotted collar and one hose clamp per stack (section 9). Print upright on the collar with a brim. The 2.8 mm inner seal ledge prints as a short overhang; add supports inside the collar only if it sags |
 | `stl/TE2_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | **Top-end set** for 10,500–12,000 (`opt_study/RESULTS.md`). The centre file differs from the outers |
 | `stl/TE1V_stack_L.stl`, `_C`, `_R` | 1 each | same | Venturi test set (section 8), same keepers |
 | `stl/CTRL_stack_L.stl`, `_C`, `_R` | 1 each | same | Control set (section 7) |
@@ -180,6 +187,29 @@ What a venturi can and can't do here:
 - **Expect** a small change in either direction. Keep it if TE1V beats TE1 by more than the noise somewhere you
   ride, without losing more than that at 11,000–11,500. The `venturi` block in `stack_config.json` sets throat size,
   position, opening size and diffuser. One change per test print.
+
+## 9. Hose-clamp collar (TR1)
+
+![collar](views/collar_detail.png)
+
+TR1 attaches without the separate keeper:
+
+- **Fit:** the bottom of each stack is a sleeve that slides down over the cut rubber. A flat inner ledge sits on
+  the cut face, so the bore lines up flush. A 45° cone inside seats on top of the molded bead, so the stack lands
+  at the same height every time. Below that, the sleeve clears the bead down to the floor flange.
+- **Grip:** 8 slots turn the sleeve into fingers. A hose clamp in the outer groove squeezes them onto the bead and
+  the rubber.
+- **Airflow:** the slots stop 0.8 mm below the cut line, so nothing opens into the airflow.
+- **Collar size:** OD about 60 mm. Turn the clamp screw fore or aft, not toward the next stack (about 17 mm gap).
+- **Clamp size:** with the default 2 mm stub above the bead, the fingers are 6.4 mm long. Use an 8–9 mm band; a
+  9 mm band hangs a little over the relief ring above, which is fine. For a full-width 9 mm band, cut about 4 mm
+  above the bead: set `cut.stub_above_bead` to 4 and rebuild, which updates the collar and the cutting guide
+  together.
+- **Fit check:** before the first ride, tighten the clamp and look down the bore. You should see no step at the
+  cut, and the stack shouldn't rock. Re-check the clamp after the first heat cycle.
+
+Other sets can use the same collar: add `"base": "collar"` to each runner in their `sets` entry in
+`stack_config.json`.
 
 ## Files
 

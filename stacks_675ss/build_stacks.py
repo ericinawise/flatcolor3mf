@@ -117,7 +117,7 @@ def rod(cl, s_list, rfun, n):
 
 
 # --------------------------------------------------------------------------------------------------------- profiles
-def lip_profile(rm, rn, rr, un, t, n_arc=48):
+def lip_profile(rm, rn, rr, un, t, n_arc=48, inner_fn=None):
     """Rolled lip in the mouth frame: crest at w=0, w negative down the runner.
     Clear mouth radius rm (narrowest point inside the roll, at depth rr), neck radius rn at depth un,
     full-radius roll rr over the crest and down the outside, then a 30 deg underside back to the wall."""
@@ -129,7 +129,8 @@ def lip_profile(rm, rn, rr, un, t, n_arc=48):
     m = 24
     for i in range(1, m + 1):                                 # S-curve, tangent at both ends, mouth -> neck
         u = rr + (un - rr) * i / m
-        pts.append((rn + (rm - rn) * (1 + math.cos(math.pi * (u - rr) / (un - rr))) / 2, -u))
+        r = inner_fn(u) if inner_fn else rn + (rm - rn) * (1 + math.cos(math.pi * (u - rr) / (un - rr))) / 2
+        pts.append((r, -u))
     pts += [(rn + 0.2, -un), (rn + 0.2, -u_end), (ro_h, -u_end), (ro_h, -u_c), (rE, -rr - 1.0), (rE, -rr)]
     cx, cz = rm + rr, -rr
     for i in range(1, n_arc):                                 # roll: outer side, over the crest, back to the mouth
@@ -200,6 +201,13 @@ def cut_guide_profile(cfg):
 # ----------------------------------------------------------------------------------------------------------- stacks
 SET_SHAPES = {"S48": (48.0, 46.0, 6.0), "S52": (52.0, 49.0, 10.0), "S56": (56.0, 50.0, 12.0), "S60": (60.0, 48.0, 12.0)}
 MODEL_STOCK_H = {"L": 45.0, "C": 39.0, "R": 45.0}          # cut-to-lip of stock in the model frame
+HORNS = {"H64": (64.0, 30.0)}                                # exponential trumpet: crest diameter, flare length (mm)
+
+
+def horn_r(shape, u):
+    """Bore radius of a trumpet at depth u below the crest (45 mm bore below the flare)."""
+    Dc, L = HORNS[shape]
+    return 22.5 * math.exp(math.log(Dc / 45.0) * (L - u) / L) if u <= L else 22.5
 
 
 def set_runner(cfg, kind, rn):
@@ -210,6 +218,10 @@ def lip_params(cfg, kind, rn=None):
     """(clear-mouth radius, neck radius, roll radius, neck depth) for each variant."""
     if kind.startswith("set:"):
         sr = set_runner(cfg, kind, rn)
+        if sr["shape"] in HORNS:
+            Dc, _ = HORNS[sr["shape"]]
+            rr = min((74.0 - Dc) / 4.0, 3.0)                   # thin rolled lip keeps the OD at or under 74 mm
+            return horn_r(sr["shape"], rr), horn_r(sr["shape"], 6.0), rr, 6.0
         if sr["shape"] != "F":
             m, n, f = SET_SHAPES[sr["shape"]]
             rr = min((74.0 - m) / 4.0, max(2.5, f - 3.0))  # rolled lip, OD never above the stock 74 mm
@@ -263,6 +275,13 @@ def radius_fn(cfg, cl, rn, kind):
         sr = set_runner(cfg, kind, rn)
         if sr["shape"] == "F":
             return lambda s: rc
+        if sr["shape"] in HORNS:
+            def hfun(s, shape=sr["shape"]):
+                r = horn_r(shape, H - s)
+                if abs(rc - 22.5) > 1e-3 and s < 8.0:
+                    r += (rc - 22.5) * (1 + math.cos(math.pi * max(s, 0.0) / 8.0)) / 2
+                return r
+            return hfun
         m, n, f = SET_SHAPES[sr["shape"]]
         a, b = f + 2.0, MODEL_STOCK_H[rn] + sr["delta"] - 3.0   # smoothstep neck -> 45 between these depths (model)
         rmc = 22.5
@@ -335,6 +354,41 @@ def venturi_radius_fn(cfg, cl):
     return f
 
 
+def collar_profile(cfg, rc):
+    """Slotted sleeve that slides over the cut rubber: flat seal ledge on the cut face (flush bore), 45 deg cone that
+    seats on top of the molded bead, then clears the bead down to the floor flange.  A hose clamp in the outer groove
+    squeezes the fingers onto the bead and the rubber.  Returns (profile, info)."""
+    c, B = cfg["cut"], cfg["build"]
+    t = B["wall"]
+    ro0 = rc + t
+    rod_, a, b, z_eq, h45 = bead_geometry(c)
+    r1 = rod_ + 0.15                                          # over the stub (slip fit, the clamp closes it)
+    r2 = rod_ + a + 0.3                                       # clears the bead OD
+    k = rod_ + z_eq + math.sqrt(2) * h45 - 0.2 * math.sqrt(2)  # cone r+z=k sits on the bead's upper half, 0.2 mm squeeze
+    z1, z2 = min(k - r1, -0.4), k - r2
+    Hc = c["stub_above_bead"] + c["bead_height"] + max(c["gap_below_bead"], 0.0) - 0.3
+    wall = B.get("collar_wall", 2.0)
+    rco = r2 + wall
+    g0, g1 = -Hc + 0.8, -1.0                                  # clamp groove over the fingers
+    gd = 0.4
+    ztop = 1.0 + (rco - 0.6 - ro0) + 0.3
+    prof = [(rc + 0.2, ztop), (rc + 0.2, 0.0), (r1, 0.0), (r1, z1), (r2, z2), (r2, -Hc + 0.5), (r2 + 0.5, -Hc),
+            (rco - 0.4, -Hc), (rco, -Hc + 0.4), (rco, g0), (rco - gd, g0 + gd), (rco - gd, g1 - gd), (rco, g1),
+            (rco, -0.6), (rco - 0.6, -0.6), (rco - 0.6, 1.0), (ro0 - 0.3, ztop)]
+    info = dict(r1=r1, r2=r2, rco=rco, Hc=Hc, finger_len=Hc - 0.8, groove=(g0, g1), z_cone=(z1, z2))
+    return prof, info
+
+
+def collar_slots(cfg, info):
+    n = cfg["build"].get("collar_slots", 8)
+    w = cfg["build"].get("collar_slot_width", 1.2)
+    cuts = []
+    for i in range(n):
+        ang = 360.0 * (i + 0.5) / n
+        cuts.append(box(info["r1"] - 0.4, info["rco"] + 1.0, -w / 2, w / 2, -info["Hc"] - 1.0, -0.8).rotate([0, 0, ang]))
+    return cuts
+
+
 def build_stack(cfg, rn, kind):
     B, c, cand = cfg["build"], cfg["cut"], cfg["candidate"]
     n, step, t = B["segments"], B["station_step"], B["wall"]
@@ -343,22 +397,30 @@ def build_stack(cfg, rn, kind):
     rf = radius_fn(cfg, cl, rn, kind)
     H = cl.H
     rm, rnk, rr, un = lip_params(cfg, kind, rn)
-    lip, u_end = lip_profile(rm, rnk, rr, un, t)
+    sr = set_runner(cfg, kind, rn) if kind.startswith("set:") else {}
+    hfn = (lambda u, sh=sr["shape"]: horn_r(sh, u)) if sr.get("shape") in HORNS else None
+    lip, u_end = lip_profile(rm, rnk, rr, un, t, inner_fn=hfn)
     if u_end > cl.T + 2.5:
         warn.append(f"{rn}: lip underside reaches {u_end - cl.T:.1f} mm into the bend (fine below ~2.5 mm)")
-    outer = rod(cl, cl.stations(0.0, H - un + 0.02, step), lambda s: rf(s) + t, n)
-    inner = rod(cl, cl.stations(-1.0, H + 1.0, step), lambda s: rf(min(max(s, 0.0), H)) if s <= H - un else rnk, n)
+    outer = rod(cl, cl.stations(0.0, H - un + (0.3 if hfn else 0.02), step), lambda s: rf(s) + t, n)
+    rtop = rnk + (0.25 if hfn else 0.0)                      # trumpets: cross the lip curve cleanly, not tangentially
+    inner = rod(cl, cl.stations(-1.0, H + 1.0, step), lambda s: rf(min(max(s, 0.0), H)) if s <= H - un else rtop, n)
     p, et, e1, e2 = cl.frame(H)
     lipm = revolve(lip, n, frame_matrix(p, e1, e2, et))
-    bprof, cone_top = base_profile(rc, t, B["flange_od"] / 2, B["flange_edge_height"])
-    base = revolve(bprof, n)
-    R_fl = B["flange_od"] / 2
     ro0 = rc + t
     rib = box(ro0 - 0.6, ro0 + 0.8, -0.7, 0.7, B["base_straight"] + 0.3, B["base_straight"] + 3.5)
+    if sr.get("base") == "collar":                            # slotted hose-clamp collar instead of the keeper flange
+        cprof, cinfo = collar_profile(cfg, rc)
+        base = revolve(cprof, n)
+        cuts = collar_slots(cfg, cinfo)
+    else:
+        bprof, cone_top = base_profile(rc, t, B["flange_od"] / 2, B["flange_edge_height"])
+        base = revolve(bprof, n)
+        R_fl = B["flange_od"] / 2
+        cuts = [box(-2.0, 2.0, R_fl - 1.5, R_fl + 1.0, -0.1, cone_top + 0.1),
+                box(-2.0, 2.0, -R_fl - 1.0, -R_fl + 1.5, -0.1, cone_top + 0.1)]
     solid = mf.Manifold.batch_boolean([outer, lipm, base, rib], mf.OpType.Add)
-    notches = [box(-2.0, 2.0, R_fl - 1.5, R_fl + 1.0, -0.1, cone_top + 0.1),
-               box(-2.0, 2.0, -R_fl - 1.0, -R_fl + 1.5, -0.1, cone_top + 0.1)]
-    solid = mf.Manifold.batch_boolean([solid, inner] + notches, mf.OpType.Subtract)
+    solid = mf.Manifold.batch_boolean([solid, inner] + cuts, mf.OpType.Subtract)
     return solid, cl, rf, warn, dict(rm=rm, rn=rnk, rr=rr, un=un, lip_od=2 * (rm + 2 * rr), crest_d=2 * (rm + rr))
 
 

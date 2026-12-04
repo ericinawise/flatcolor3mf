@@ -52,13 +52,15 @@ def sections(cfg, parts, keeper_half, views, solid="cand", dashed="ctrl"):
     fig, axs = plt.subplots(1, 3, figsize=(16, 7.6), facecolor=BG)
     out, inner = _rubber_outline(cfg)
     kprof, kinfo = bs.keeper_profile(cfg, cfg["cut"]["bore_id"] / 2)
+    collar = solid.startswith("set:") and all(bs.set_runner(cfg, solid, r).get("base") == "collar" for r in bs.RUNNERS)
     for ax, rn in zip(axs, bs.RUNNERS):
         _style(ax)
         for sgn in (1, -1):
             ax.plot([sgn * x for x, _ in out], [z for _, z in out], color=C_RUB, lw=1.6)
             ax.plot([sgn * x for x, _ in inner], [z for _, z in inner], color=C_RUB, lw=1.6)
-            kp = np.array(kprof + [kprof[0]])
-            ax.fill(sgn * kp[:, 0], kp[:, 1], color=C_KEEP, alpha=0.55, lw=0)
+            if not collar:
+                kp = np.array(kprof + [kprof[0]])
+                ax.fill(sgn * kp[:, 0], kp[:, 1], color=C_KEEP, alpha=0.55, lw=0)
         for kind, col, ls, lw in ((dashed, C_STOCK, "--", 1.3), (solid, C_NEW, "-", 2.0)):
             for poly in _section_xz(parts[(kind, rn)][0]):
                 ax.plot(poly[:, 0], poly[:, 1], color=col, ls=ls, lw=lw)
@@ -76,7 +78,7 @@ def sections(cfg, parts, keeper_half, views, solid="cand", dashed="ctrl"):
         ax.set_ylim(-25, 105)
     fig.suptitle(f"675SS cut-line stacks {name}: section through each runner's bend plane (mm)",
                  color=FG, fontsize=14, x=0.01, ha="left")
-    fig.text(0.01, 0.015, f"teal = {name}   dashed orange = {tags[dashed]}   violet = band keeper   "
+    fig.text(0.01, 0.015, f"teal = {name}   dashed orange = {tags[dashed]}   " + ("slotted hose-clamp collar is part of the stack   " if collar else "violet = band keeper   ") +
              "green = factory rubber (bead + floor flange sketched)   all sizes EST until measured",
              color=MUTED, fontsize=9)
     fig.tight_layout(rect=(0, 0.03, 1, 0.95))
@@ -114,6 +116,43 @@ def joint_detail(cfg, parts, views):
     ax.legend(loc="lower left", facecolor=BG, edgecolor=GRID, labelcolor=FG, fontsize=9)
     fig.tight_layout()
     fig.savefig(os.path.join(views, "joint_detail.png"), dpi=140, facecolor=BG)
+    plt.close(fig)
+
+
+def collar_detail(cfg, parts, views, kind):
+    """Close-up of the slotted hose-clamp collar on the cut rubber (half section through a finger and a slot)."""
+    fig, axs = plt.subplots(1, 2, figsize=(13, 6.2), facecolor=BG)
+    out, inner = _rubber_outline(cfg)
+    _, info = bs.collar_profile(cfg, cfg["cut"]["bore_id"] / 2)
+    m = parts[(kind, "C")][0]
+    tm = bs.to_trimesh(m)
+    n = cfg["build"].get("collar_slots", 8)
+    for ax, (ang, ttl) in zip(axs, ((0.0, "through a finger"), (180.0 / n, "through a slot"))):
+        _style(ax)
+        a = np.radians(ang)
+        sec = tm.section(plane_origin=[0, 0, 0], plane_normal=[-np.sin(a), np.cos(a), 0])
+        if sec is not None:
+            for d in sec.discrete:
+                r = d[:, 0] * np.cos(a) + d[:, 1] * np.sin(a)
+                ax.plot(np.where(r > 0, r, np.nan), d[:, 2], color=C_NEW, lw=2)
+        ax.plot([x for x, _ in out], [z for _, z in out], color=C_RUB, lw=2, label="factory rubber (stub, molded bead, floor flange)")
+        ax.plot([x for x, _ in inner], [z for _, z in inner], color=C_RUB, lw=2)
+        g0, g1 = info["groove"]
+        ax.add_patch(plt.Rectangle((info["rco"] - 0.4, g0 + 0.1), 1.6, g1 - g0 + 1.6, color="#ffc861", alpha=0.85, lw=0,
+                                   label="hose clamp band"))
+        ax.axhline(0, color=FG, lw=0.6, ls=(0, (4, 3)))
+        ax.text(1, 0.4, "cut line", color=FG, fontsize=8)
+        ax.set_aspect("equal"); ax.set_xlim(0, 45); ax.set_ylim(-14, 14)
+        ax.set_title(f"Collar section {ttl}", color=FG, fontsize=11, loc="left")
+    axs[0].annotate("flat ledge seals on the cut face, bore flush", (23.0, 0.1), (3, 8), color=FG, fontsize=9,
+                    arrowprops=dict(arrowstyle="->", color=MUTED))
+    axs[0].annotate("45° cone seats on top of the bead", (26.6, info["z_cone"][0] - 1.2), (31, 9), color=FG, fontsize=9,
+                    arrowprops=dict(arrowstyle="->", color=MUTED))
+    axs[0].legend(loc="lower left", facecolor=BG, edgecolor=GRID, labelcolor=FG, fontsize=8)
+    fig.suptitle(f"Slotted hose-clamp collar at the cut line: {n} slots, fingers {info['finger_len']:.1f} mm long, "
+                 f"collar OD {2 * info['rco']:.1f} mm (all sizes EST until measured)", color=FG, fontsize=12, x=0.01, ha="left")
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.savefig(os.path.join(views, "collar_detail.png"), dpi=140, facecolor=BG)
     plt.close(fig)
 
 
@@ -198,6 +237,8 @@ def render(cfg, parts, halves, guide_halves, kinfo, views):
     sections(cfg, parts, halves[0], views, solid="vent", dashed="cand")
     for k in cfg.get("sets", {}):
         sections(cfg, parts, halves[0], views, solid=f"set:{k}", dashed="ctrl")
+        if all(bs.set_runner(cfg, f"set:{k}", r).get("base") == "collar" for r in bs.RUNNERS):
+            collar_detail(cfg, parts, views, f"set:{k}")
     venturi_cutaway(cfg, parts, views)
     joint_detail(cfg, parts, views)
     layout(cfg, views)

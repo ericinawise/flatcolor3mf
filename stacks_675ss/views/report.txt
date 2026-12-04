@@ -33,6 +33,12 @@ TE2 C: length cut->crest  70.8 mm | bend 50.0 deg, R 45.0 (R/D 1.00) | top strai
       steepest overhang inside the bore, printed upright: 49 deg from vertical
 TE2 R: length cut->crest  65.8 mm | bend 50.0 deg, R 45.0 (R/D 1.00) | top straight 20.0 | mouth 52.0 clear, crest 63.0, lip OD 74.0 | smallest bore 45.0 | 40.1 cm3
       steepest overhang inside the bore, printed upright: 49 deg from vertical
+TR1 L: length cut->crest  69.8 mm | bend 50.0 deg, R 45.0 (R/D 1.00) | top straight 24.0 | mouth 62.1 clear, crest 67.1, lip OD 72.1 | smallest bore 45.0 | 34.7 cm3
+      steepest overhang inside the bore, printed upright: 90 deg from vertical
+TR1 C: length cut->crest  66.8 mm | bend 50.0 deg, R 45.0 (R/D 1.00) | top straight 21.0 | mouth 62.1 clear, crest 67.1, lip OD 72.1 | smallest bore 45.0 | 33.6 cm3
+      steepest overhang inside the bore, printed upright: 90 deg from vertical
+TR1 R: length cut->crest  69.8 mm | bend 50.0 deg, R 45.0 (R/D 1.00) | top straight 24.0 | mouth 62.1 clear, crest 67.1, lip OD 72.1 | smallest bore 45.0 | 34.7 cm3
+      steepest overhang inside the bore, printed upright: 90 deg from vertical
 
 keeper: OD 63.2 mm, height 12.8 mm, band groove 10.0 mm wide; print 6 halves
 TE1: closest gap between neighbouring stacks (parallel-runner assumption) L-C 13.5 mm, C-R 13.5 mm
@@ -40,6 +46,7 @@ TE1V: closest gap between neighbouring stacks (parallel-runner assumption) L-C 1
 CTRL: closest gap between neighbouring stacks (parallel-runner assumption) L-C 3.2 mm, C-R 3.2 mm
 MX1: closest gap between neighbouring stacks (parallel-runner assumption) L-C 12.2 mm, C-R 3.0 mm
 TE2: closest gap between neighbouring stacks (parallel-runner assumption) L-C 4.4 mm, C-R 4.4 mm
+TR1: closest gap between neighbouring stacks (parallel-runner assumption) L-C 5.2 mm, C-R 5.2 mm
 
 L: TE1 mouth sits 7 mm further from the lid than stock, measured along its own axis (axial clearance to the lid changes by +7 mm)
 C: TE1 mouth sits 16 mm closer to the lid than stock, measured along its own axis (axial clearance to the lid changes by -16 mm)

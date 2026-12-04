@@ -198,3 +198,8 @@ the peak down, as it does for every trumpet set.
 
 All of these are model results, not dyno runs. The trumpet sets need a thin lip (about 2.5 mm roll radius) to keep
 the 64 mm crest within the 74 mm OD limit.
+
+**Built:** TR1 is in `stl/TR1_stack_L/C/R.stl`. Each stack has the 64 mm trumpet with a 2.5 mm rolled lip (lip
+OD 72.1 mm, 5.2 mm between neighbouring lips) and a slotted hose-clamp collar at the cut line. See
+`views/sections_TR1.png` and `views/collar_detail.png`.
+
