@@ -367,25 +367,31 @@ def collar_profile(cfg, rc):
     k = rod_ + z_eq + math.sqrt(2) * h45 - 0.2 * math.sqrt(2)  # cone r+z=k sits on the bead's upper half, 0.2 mm squeeze
     z1, z2 = min(k - r1, -0.4), k - r2
     Hc = c["stub_above_bead"] + c["bead_height"] + max(c["gap_below_bead"], 0.0) - 0.3
-    wall = B.get("collar_wall", 2.0)
-    rco = r2 + wall
-    g0, g1 = -Hc + 0.8, -1.0                                  # clamp groove over the fingers
-    gd = 0.4
+    wall = B.get("collar_wall", 2.8)
+    rco = r2 + wall                                           # band seat on the fingers
+    lip = B.get("collar_lip", 1.0)                            # band-retaining lip at the bottom = breakaway tie ring
+    tie = B.get("collar_tie_ring", 0.8)
     ztop = 1.0 + (rco - 0.6 - ro0) + 0.3
-    prof = [(rc + 0.2, ztop), (rc + 0.2, 0.0), (r1, 0.0), (r1, z1), (r2, z2), (r2, -Hc + 0.5), (r2 + 0.5, -Hc),
-            (rco - 0.4, -Hc), (rco, -Hc + 0.4), (rco, g0), (rco - gd, g0 + gd), (rco - gd, g1 - gd), (rco, g1),
+    # flat bottom (about 3 mm on the bed), small 0.3 mm lead-in inside, no outer chamfer
+    prof = [(rc + 0.2, ztop), (rc + 0.2, 0.0), (r1, 0.0), (r1, z1), (r2, z2), (r2, -Hc + 0.3), (r2 + 0.3, -Hc),
+            (rco + lip, -Hc), (rco + lip, -Hc + tie), (rco, -Hc + tie + lip),
             (rco, -0.6), (rco - 0.6, -0.6), (rco - 0.6, 1.0), (ro0 - 0.3, ztop)]
-    info = dict(r1=r1, r2=r2, rco=rco, Hc=Hc, finger_len=Hc - 0.8, groove=(g0, g1), z_cone=(z1, z2))
+    info = dict(r1=r1, r2=r2, rco=rco, lip=lip, tie=tie, Hc=Hc, finger_len=Hc - 0.8, groove=(-Hc + tie + lip, -0.6),
+                z_cone=(z1, z2), bed_width=rco + lip - r2 - 0.3)
     return prof, info
 
 
 def collar_slots(cfg, info):
-    n = cfg["build"].get("collar_slots", 8)
-    w = cfg["build"].get("collar_slot_width", 1.2)
+    """Slots through the finger wall.  They stop 0.8 mm below the cut line (nothing opens into the bore) and leave the
+    thin outer lip ring at the bed uncut: it ties the fingers together while printing; snip it at each slot after."""
+    n = cfg["build"].get("collar_slots", 6)
+    w = cfg["build"].get("collar_slot_width", 1.4)
     cuts = []
     for i in range(n):
         ang = 360.0 * (i + 0.5) / n
-        cuts.append(box(info["r1"] - 0.4, info["rco"] + 1.0, -w / 2, w / 2, -info["Hc"] - 1.0, -0.8).rotate([0, 0, ang]))
+        cuts.append(box(info["r1"] - 0.4, info["rco"] + 0.1, -w / 2, w / 2, -info["Hc"] - 1.0, -0.8).rotate([0, 0, ang]))
+        cuts.append(box(info["rco"] - 0.05, info["rco"] + info["lip"] + 1.0, -w / 2, w / 2,
+                        -info["Hc"] + info["tie"] + 0.07, -0.8).rotate([0, 0, ang]))   # offsets avoid coincident faces
     return cuts
 
 

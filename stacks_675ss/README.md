@@ -101,7 +101,7 @@ the real stock length turns out to be.
 | `stl/MX1_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | **Recommended set** (`opt_study/RESULTS.md`). Each runner is different: left, centre and right files are not interchangeable |
 | `stl/RS1_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | **Race set for 10–12k**, with the hose-clamp collar. The right stack has the 60 mm trumpet |
 | `stl/CTRLC_stack_L.stl`, `_C`, `_R` | 1 each | same | Stock-shape control with the hose-clamp collar, for A-B dyno tests of any collar set |
-| `stl/TR1_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | **Track set**, with a built-in slotted collar and one hose clamp per stack (section 9). Print upright on the collar with a brim. The 2.8 mm inner seal ledge prints as a short overhang; add supports inside the collar only if it sags |
+| `stl/TR1_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | **Track set**, with a built-in slotted collar and one hose clamp per stack (section 9). Print upright on the collar with a 5–8 mm brim, then snip the 6 breakaway bridges at the bottom of the slots (section 9) |
 | `stl/TE2_stack_L.stl`, `_C`, `_R` | 1 each | ASA, or PA-CF / PET-CF | **Top-end set** for 10,500–12,000 (`opt_study/RESULTS.md`). The centre file differs from the outers |
 | `stl/TE1V_stack_L.stl`, `_C`, `_R` | 1 each | same | Venturi test set (section 8), same keepers |
 | `stl/CTRL_stack_L.stl`, `_C`, `_R` | 1 each | same | Control set (section 7) |
@@ -197,28 +197,45 @@ What a venturi can and can't do here:
   ride, without losing more than that at 11,000–11,500. The `venturi` block in `stack_config.json` sets throat size,
   position, opening size and diffuser. One change per test print.
 
-## 9. Hose-clamp collar (TR1)
+## 9. Hose-clamp collar (all optimised sets)
 
 ![collar](views/collar_detail.png)
 
-TR1 attaches without the separate keeper:
+MX1, TE2, TR1, RS1 and the CTRLC control attach without the separate keeper.
+
+**How it fits:**
 
 - **Fit:** the bottom of each stack is a sleeve that slides down over the cut rubber. A flat inner ledge sits on
   the cut face, so the bore lines up flush. A 45° cone inside seats on top of the molded bead, so the stack lands
-  at the same height every time. Below that, the sleeve clears the bead down to the floor flange.
-- **Grip:** 8 slots turn the sleeve into fingers. A hose clamp in the outer groove squeezes them onto the bead and
-  the rubber.
+  at the same height every time.
+- **Grip:** **6 slots** turn the sleeve into fingers. A hose clamp on the band seat squeezes them onto the bead
+  and the rubber.
 - **Airflow:** the slots stop 0.8 mm below the cut line, so nothing opens into the airflow.
-- **Collar size:** OD about 60 mm. Turn the clamp screw fore or aft, not toward the next stack (about 17 mm gap).
-- **Clamp size:** with the default 2 mm stub above the bead, the fingers are 6.4 mm long. Use an 8–9 mm band; a
-  9 mm band hangs a little over the relief ring above, which is fine. For a full-width 9 mm band, cut about 4 mm
-  above the bead: set `cut.stub_above_bead` to 4 and rebuild, which updates the collar and the cutting guide
-  together.
-- **Fit check:** before the first ride, tighten the clamp and look down the bore. You should see no step at the
-  cut, and the stack shouldn't rock. Re-check the clamp after the first heat cycle.
 
-MX1, TE2, TR1, RS1 and CTRLC all use the collar (`"base": "collar"` on each runner in their `sets` entry). Any new
-set added to `stack_config.json` should do the same. TE1, TE1V and CTRL keep the original split keeper.
+**Built to survive printing** (Dec 2026 revision):
+
+- **Fingers:** 2.8 mm thick, up from 2.0, and 6 wider fingers instead of 8 thin ones.
+- **Footprint:** the bottom is flat and about 3.5 mm wide on the bed, with no outer chamfer and only a 0.3 mm inner
+  lead-in. That gives about 640 mm² of bed contact per stack.
+- **Breakaway tie ring:** a 1 mm clamp lip runs round the bottom and is **left uncut across the slots** for its
+  first 0.8 mm. It holds all six fingers together while they print. **After printing, snip the six small bridges**
+  (about 0.9 × 0.8 mm each, one at the bottom of each slot) with flush cutters or a hobby knife so the fingers can
+  close. The lip then keeps the clamp from sliding off.
+
+**Print settings:** print upright on the collar with a **5–8 mm brim**, 4+ walls (the fingers are solid), and
+slower first layers. ASA or carbon-filled nylon / PET. The 2.8 mm inner seal ledge is a short overhang; add
+supports inside the collar only if it sags.
+
+**Clamp:** an 8–9 mm band. The seat is 61.5 mm OD and the lip 63.5 mm OD. Turn the clamp screw fore or aft, not
+toward the next stack. With the default 2 mm stub above the bead, the fingers are 6.4 mm long and a 9 mm band hangs
+a little over the relief ring above, which is fine. For a full-width band on the fingers, cut about 4 mm above the
+bead: set `cut.stub_above_bead` to 4 and rebuild, which updates the collar and the cutting guide together.
+
+**Fit check:** tighten the clamp and look down the bore. You should see no step at the cut, and the stack shouldn't
+rock. Re-check the clamp after the first heat cycle.
+
+**Settings** in `stack_config.json` → `build`: `collar_wall`, `collar_slots`, `collar_slot_width`,
+`collar_tie_ring`, `collar_lip`. Any new set uses the collar with `"base": "collar"` on each runner.
 
 ## Files
 
