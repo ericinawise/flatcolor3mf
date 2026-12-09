@@ -311,3 +311,16 @@ The 0.5, 0.35 and 0.25 mm grids agree within 0.15 whp for these sizes.
   shift at the limiter, −10 is faster. If it lands near 10,000, stock is.
 - **Bore:** a bigger bore acts like a milder shortening with no extra benefit, so keep the v3 bore and its 3.0 mm wall.
 - **Not modelled:** the model ignores bend loss, so a tighter bend radius for the −10 is not penalised here.
+
+## Fixed v3 fine-tune (outer pair and centre in 2 mm steps, bore + length)
+
+The outer pair and the centre were each changed by −10, −6, −4, −2, +2, +4, +6 and +10 mm on the 0.35 mm grid.
+The two results were added to rank all 81 combinations; additivity was checked against the measured ±10 sets, within
+about 0.15 whp. Three bore + length sets were also run. Chart: `v3_size/v3_finetune.png`.
+
+- **Stock-length v3 is already within about 0.03 whp of the best fixed set for 10–12k.** The best combinations (centre
+  +4 to +6, outers stock or −2) average +0.02 to +0.03.
+- **Centre +4, outers stock** moves about 0.3 whp from 11,250–12,000 down to 10,000–10,750, which is where upshifts
+  land. No point is worse than −0.33. All of this is below dyno repeatability.
+- **Bore + length:** +5 mm with a +1 bore averages −0.03 and +5 mm with a +2 bore −0.12. +10 mm with a +2 bore averages
+  −0.05. None beats stock.
