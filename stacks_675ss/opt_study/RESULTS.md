@@ -264,3 +264,21 @@ gives +0.27.
 **Built:** RS1 is in `stl/RS1_stack_L/C/R.stl`, with the hose-clamp collar. All optimised sets (MX1, TE2, TR1,
 RS1) now use the collar, and `stl/CTRLC_stack_*.stl` is the stock-shape control with the same collar for dyno
 A-B tests.
+
+## +10 build (full-replacement v3 stack, 10 mm more through the bend): all three vs outers only
+
+Modelled as the factory runner shape with 10 mm more length (the +10 adds about 9 mm net, so the real effect is
+about 10% smaller). Compared on BT Moto's orange best run, which `plus10/bt_98_run.csv` holds: the handoff trace below 10,000 rpm and
+the dyno sheet digitized above. Files are in `plus10/`, and the chart is `plus10/plus10_on_bt.png`.
+
+| Setup | Peak (model on BT run) | 9–11k avg | 10–12k avg | 10–12k fully settled | Worst point |
+|---|---|---|---|---|---|
+| Stock (BT run) | 97.9 at 11,050 | – | – | – | – |
+| All three +10 | 98.1 at 10,500 | **+1.09** | −0.10 | −0.11 | −2.4 at 11,250 |
+| Outers +10, centre stock | 97.6 at 10,750 | +0.73 | −0.11 | −0.11 | −1.9 at 11,250 |
+| Centre +10 only | 98.0 at 10,750 | +0.38 | +0.02 | +0.02 | −0.8 at 11,500 |
+
+The results hold steady on finer grids: 0.5, 0.35 and 0.25 mm agree within 0.1 whp. Longer runners move the
+tuning peak down by about 500 rpm. That gives up to +2.4 whp at 10,000–10,500, paid for with up to −2.4 at
+11,000–11,750. The peak stays about the same. Outers only is a milder version of the same shift. With the centre
+left stock, the peak comes out about 0.5 whp lower.
