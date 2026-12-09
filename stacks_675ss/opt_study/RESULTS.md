@@ -355,3 +355,46 @@ dyno repeatability. Over the whole pull it stays between −0.2 and +0.46.
   narrows toward the throttle body. Apply the changes relative to the v3 bore, and do not take the narrowest point below
   the v3's existing 40.5 mm lip ring. The model's narrowest point sits about 1 mm under the throttle-body bore.
 - The 1D model does not capture flow separation, which is why the waist walls are kept under 4°.
+
+## Wave-tuned v3, from the uploaded STEP (`stock_length_performance_stack_v3.step`)
+
+The uploaded file is not the v3 on the build sheet. It is 143.4 tall with a 4.0 mm wall. Its bore, measured along the
+curved centreline from the lip crest, runs: 70 mouth, a 15 mm flare down to 50, then a steady taper to 40.1 just above
+the 40.5 ring. The rim is 74 OD, and the mouth faces up and to the side at the end of a bend of about 55°. Files are in
+`v3_wavetune/`.
+
+**Method.** The bore was measured with sections square to the tracked centreline (`cad/measure.py`, `cad/v3_bore.py`).
+That profile is placed in the model with the v3 rim at the stock lip (x = 0) and the ring at x = 111, followed by the
+stock throttle-body tail. The centre runner gets the same length rule as before. Designs are changes to that measured
+bore (`v3_tune.py`), clipped to a printable envelope: never under 40.1 (v3's own narrowest point) and at least 2.5 mm
+of wall. The lip, the outer flare (the first 6 mm), the ring and the socket are never touched.
+
+**Findings (0.35 mm grid, 10–12k on BT's run):**
+- v3 as uploaded: +0.14 average, but −0.8 to −1.0 at 10,000–10,750 and +1.3 at 11,500–11,750. Opening from 40 to 50
+  tunes it high.
+- Anything that adds area (a wider top, a wider bottom, bulges) pushes the tuning higher still and loses on average.
+- Anything that takes area away (a narrower top, waists, a uniform shrink) brings the tuning down and fills
+  10–10.75k. The average levels off at about +0.30. The designs differ in shape, not in average.
+
+**Pick, T-2W-2@80x50:** the top of the bore 2 mm narrower (faded into the flare between 6 and 15 mm from the crest),
+running linearly back to zero at x = 100, plus a 2 mm, 50 mm-long waist centred at x = 80. The waist reaches the 40.1
+floor from x = 76 to 95. Going toward the engine, the bore only narrows or runs straight.
+
+| Grid | 10,000 | 10,500 | 11,000 | 11,500 | 12,000 | 10–12k avg | worst |
+|---|---|---|---|---|---|---|---|
+| 0.35 mm (9 pts) | +0.10 | +0.42 | +0.27 | +0.28 | +0.32 | +0.30 | +0.10 |
+| 0.25 mm | +0.09 | +0.40 | +0.23 | +0.27 | +0.33 | +0.28 | +0.09 |
+| v3 as uploaded, 0.25 mm | −0.80 | −0.95 | +0.08 | +1.31 | +0.82 | +0.11 | −0.95 |
+
+T-2W-2@70x60 and S-2 (both ends 2 mm narrower) tie within 0.01 on the finest grid. Below 10k the pick stays between
+−0.31 (9,500) and +0.27, where the uploaded v3 swings from −0.9 to +1.2.
+
+**CAD** (`cad/modify.py`). A plug of the old bore plus half the wall is fused in over the changed span. The new bore is
+then cut as a loft of circles square to the measured centreline, every 2.5 mm, and closed faces are split so the STEP
+reads back clean (`cad/stepfix.py`). Result: one valid solid, 103.9 cm³ (was 93.6). The measured bore is within
+0.07 mm of target and the flare within 0.11. The thinnest wall in the changed span is 3.7, under the groove (was 2.8).
+The STL is one watertight body. The parts are in `v3_wavetune/parts/`, the chart is `v3_wavetune/v3_wavetuned.png`,
+the bend-plane cut is `section_compare.png`, and the bore table is `bore_table.txt`.
+
+Scripts expect to run from a working folder next to `opt_study.py` and the handoff solver, like the other studies.
+The CAD scripts need `cadquery-ocp`, `trimesh` and `shapely`.
