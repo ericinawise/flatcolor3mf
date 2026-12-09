@@ -282,3 +282,32 @@ The results hold steady on finer grids: 0.5, 0.35 and 0.25 mm agree within 0.1 w
 tuning peak down by about 500 rpm. That gives up to +2.4 whp at 10,000–10,500, paid for with up to −2.4 at
 11,000–11,750. The peak stays about the same. Outers only is a milder version of the same shift. With the centre
 left stock, the peak comes out about 0.5 whp lower.
+
+## v3 stack size for 10,000–12,000 (length and bore sweep)
+
+The factory-shape v3 runner was swept over length (−15 to +10 mm through the bend, all three the same) and bore
+(+1 and +2 mm), with the outers and centre also changed on their own. It is compared on BT's orange run. Files are in
+`v3_size/`, and the chart is `v3_size/v3_size_on_bt.png`.
+
+| v3 size | 10–12k avg | 11–12k avg | Worst in 10–12k | Peak on BT run |
+|---|---|---|---|---|
+| All three −15 | −0.89 | +1.09 | −3.3 at 10,500 | 99.6 at 11,750 |
+| **All three −10** | −0.41 | **+1.13** | −2.3 at 10,500 | **99.1 at 11,500** |
+| Outers −10, centre stock | −0.18 | +0.94 | −1.6 at 10,500 | 98.8 at 11,500 |
+| All three −5 | −0.12 | +0.71 | −1.2 at 10,500 | 98.5 at 11,500 |
+| Stock length | 0 | 0 | 0 | 97.9 at 11,000 |
+| All three +5 | 0.00 | −0.79 | −1.2 at 11,250 | 98.0 at 10,750 |
+| All three +10 | −0.10 | −1.41 | −2.4 at 11,250 | 98.1 at 10,500 |
+| All three +1 bore | −0.12 | +0.42 | −0.9 at 10,500 | 98.3 at 11,250 |
+| All three +2 bore | −0.29 | +0.75 | −1.7 at 10,500 | 98.4 at 11,500 |
+| All three −5, +1 bore | −0.33 | +0.98 | −2.0 at 10,500 | 98.9 at 11,500 |
+
+The 0.5, 0.35 and 0.25 mm grids agree within 0.15 whp for these sizes.
+
+- **No v3 size beats stock length on the 10–12k average.** Stock is the best compromise across the whole band.
+- **Shorter moves power to 11,000–12,000.** −10 mm on all three gives the most there: up to +2.3 at 11,750 and a
+  99.1 peak, at the cost of about −2.3 at 10,500. −15 adds no more top end and loses more lower down.
+- **Rule of thumb:** the break-even is about where your upshifts land. If the tach lands above about 10,750 after a
+  shift at the limiter, −10 is faster. If it lands near 10,000, stock is.
+- **Bore:** a bigger bore acts like a milder shortening with no extra benefit, so keep the v3 bore and its 3.0 mm wall.
+- **Not modelled:** the model ignores bend loss, so a tighter bend radius for the −10 is not penalised here.
