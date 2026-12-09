@@ -1,0 +1,1 @@
+{"designs": {"OEM": null, "C6 C1+W.75x3.5": {"all": {"top": 47, "bot": 43, "f": 14, "bumps": [[0.75, -3.5, 40]]}}}, "grids": [0.5, 0.25], "rpm": [10000, 12000, 500], "out": "shape_conv.csv"}

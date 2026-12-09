@@ -324,3 +324,34 @@ about 0.15 whp. Three bore + length sets were also run. Chart: `v3_size/v3_finet
   land. No point is worse than −0.33. All of this is below dyno repeatability.
 - **Bore + length:** +5 mm with a +1 bore averages −0.03 and +5 mm with a +2 bore −0.12. +10 mm with a +2 bore averages
   −0.05. None beats stock.
+
+## Stock-length stack, wave-tuned bore and bellmouth
+
+The length stays at stock. The bellmouth (mouth diameter and flare length), a linear bore taper and smooth local bulges
+or waists were screened on the 0.35 mm grid at 10,000–12,000. The best features were then combined and refined over
+four rounds. Files are in `shape_tune/`, and the chart is `shape_tune/wave_tuned.png`.
+
+Single features (10–12k average / worst point): taper +2 → −2 mm (wider at the top) +0.11 / −0.14; 64 mm mouth with an
+18 mm flare +0.10 / −0.34; 14 mm flare on the 60 mm mouth +0.09 / −0.13; 2.5 mm waist low in the bore +0.05 / −0.21.
+Bulges and a reverse taper (wider at the bottom) lose.
+
+**Pick, F3:** 60 mm mouth with a 14 mm flare (stock about 7.5). The bore is +2 mm just under the flare and tapers in a
+straight line to −2 mm where the throttle-body neck starts. On top of that sits a smooth 2.5 mm waist, 60 mm long, centred
+85% of the way down the straight; its walls stay under 4°, so the flow should not separate. Changes are relative to the
+model's stock bore of 45 mm.
+
+| Grid | 10,000 | 10,500 | 11,000 | 11,500 | 12,000 | 10–12k avg |
+|---|---|---|---|---|---|---|
+| 0.5 mm | +0.15 | +0.38 | +0.36 | +0.41 | +0.19 | +0.33 |
+| 0.35 mm | +0.13 | +0.32 | +0.24 | +0.37 | +0.18 | +0.28 |
+| 0.25 mm | +0.11 | +0.29 | +0.18 | +0.35 | +0.18 | +0.24 |
+
+Extrapolated to a fully resolved grid, F3 comes to about **+0.2 whp averaged over 10–12k, positive at every point**.
+That makes it the first fixed shape in this project with no loss anywhere in the band, though it is still below
+dyno repeatability. Over the whole pull it stays between −0.2 and +0.46.
+
+**Caveats:**
+- The model's stock bore is a constant 45 mm, but the v3, copied from the real part, measures 42.4–44.1 and already
+  narrows toward the throttle body. Apply the changes relative to the v3 bore, and do not take the narrowest point below
+  the v3's existing 40.5 mm lip ring. The model's narrowest point sits about 1 mm under the throttle-body bore.
+- The 1D model does not capture flow separation, which is why the waist walls are kept under 4°.
