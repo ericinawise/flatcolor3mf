@@ -1,0 +1,36 @@
+All 160 listed SHA-256 hashes match.
+Raw rows 7728 in 26 batches including controls and repeats.
+Prior V2 absolute fit over 41 points. Scale 0.947729 RMS error in hp 5.7061
+Alternative trace vs reference. Max absolute hp difference 3.45
+1 mm nominal. Columns are rpm, Oval84, M8, Oval84 via alternative trace
+5500 -1.89247 -0.85648 -1.89839
+8000 +3.86575 +0.04831 +3.83061
+8250 +5.87448 +0.06989 +5.87587
+8500 +4.80580 -0.48221 +4.79361
+10000 +2.51523 -0.63043 +2.51415
+11000 -0.15287 -0.91290 -0.15248
+11500 +0.55453 +0.49437 +0.55487
+12000 +0.36195 +1.11429 +0.36258
+roll_standard 3 mm. Columns are rpm, minimum, maximum and positive count
+8000 +0.84400 +4.65963 7
+8250 +2.13216 +5.69466 7
+8500 +1.46581 +6.10123 7
+10000 -1.27627 +2.89394 4
+11500 -1.64264 +5.00958 5
+roll_loss 3 mm. Columns are rpm, minimum, maximum and positive count
+8000 +0.74253 +3.75791 7
+8250 +1.54257 +4.72447 7
+8500 +0.96048 +5.11638 7
+10000 -2.43461 +2.24927 4
+11500 -3.09058 +3.22317 3
+Unique paths by stage count from one through five [5, 140, 780, 1100, 330]
+Reconstruction at 3000 rpm/s using the published commands. Case, band mean, shift, maximum
+N +1.11100 +0.54928 +2.15722
+S +0.34153 -0.78187 +1.65416
+L -0.55158 +0.37230 +1.47458
+P +0.10609 -1.21314 +1.79442
+Q -0.34449 +0.46311 +1.32870
+X -0.09691 +0.67702 +1.46915
+Y +0.45250 -1.34564 +2.54756
+PASS. Arithmetic and consistency checks only.
+exit 0
