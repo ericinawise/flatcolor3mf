@@ -398,3 +398,57 @@ the bend-plane cut is `section_compare.png`, and the bore table is `bore_table.t
 
 Scripts expect to run from a working folder next to `opt_study.py` and the handoff solver, like the other studies.
 The CAD scripts need `cadquery-ocp`, `trimesh` and `shapely`.
+
+## Shortened wave-tuned v3 (from the uploaded STEP)
+
+Question: can the uploaded v3 be made shorter and wave-tuned so that it loses less and gains more at 10–12k?
+Files are in `v3_short/`.
+
+**Method.** `v3_short.py` is `v3_tune.py` plus a length change `L` (≤ 0). The bore is compressed through the upper bend
+(x 18.9–56.9 from the lip crest, which is s 70–108 on the part), and the bell and lip move with it. The throttle body and
+port keep their length. Bore changes use the same envelope as before: never under 40.1 and at least 2.5 mm of wall.
+
+**Screen (0.5 mm grid, 58 designs, `short1`/`short2`).** Lengths are 0 to −25 mm, each with the plain bore and with
+narrowing from 2 to 10 mm.
+- Shortening raises the tuning. With no bore change, −10 mm gives +2.2 / +2.4 at 11,500 / 12,000, but −2.2 / −2.9 at
+  10,000 / 10,500. At −20 mm, 12,000 reaches +3.8 and 10,500 drops to −4.4.
+- Narrowing brings the tuning back down. Every design lands near one line: 11.5–12k change ≈ 0.57 − 0.61 × the
+  10–10.5k change (rms scatter 0.16). Shortening and the bore only steer the tune along that line. The 10–12k average tops out at about
+  +0.3 to +0.35 whp at any length.
+
+**Refinement (0.35 mm grid, 9 points, `short3`) and finest grid (0.25 mm, `short4`):**
+
+| Design | 10,000 | 10,500 | 11,000 | 11,500 | 12,000 | 10–12k avg (0.25) | worst at 0.35 |
+|---|---|---|---|---|---|---|---|
+| −10 mm, S-7 (built) | +0.11 | +0.49 | +0.22 | +0.08 | +0.48 | +0.27 | −0.18 (11,250) |
+| −5 mm, M-6 | +0.17 | +0.52 | +0.14 | +0.16 | +0.33 | +0.27 | −0.13 (11,250) |
+| −10 mm, T-8 | −0.07 | +0.24 | +0.23 | +0.28 | +0.53 | +0.25 | −0.07 |
+| stock length, T-2W-2@80x50 | +0.09 | +0.40 | +0.23 | +0.27 | +0.33 | +0.28 | +0.10 |
+| v3 as uploaded | −0.80 | −0.95 | +0.08 | +1.31 | +0.82 | +0.11 | −0.98 |
+
+S-7 is the top of the bore 7 mm narrower (faded into the flare from x 6 to 15), running parallel to v3's taper until it
+reaches the 40.1 floor at x 38. It holds 40.1 to x 96. Below 10k (0.35 mm grid, 6,000–9,500, `short5`) it stays
+within −0.07 to +0.29. That is the steadiest of all the designs, where the uploaded v3 runs −0.90 to +1.22. The −5 mm
+M-6 performs the same. It was not built because its waist re-widens by 1.8 mm at about 10° a side near x 60. That
+re-widening is a diffuser the model does not penalise.
+
+**CAD** (`cad/shorten.py`, then `cad/modify.py`, `cad/finalize.py` and `cad/patch_hole.py`).
+- **Cut and rebuild.** The part is cut square to the centreline at s 70 and s 108. The bend between them is rebuilt
+  as one constant-curvature tube, 28 mm long, with centreline radius 43.9 (the original runs 51–76). The wall is
+  interpolated from the original's smooth wall, with the beads' bumps removed. The two half-round beads are
+  re-created at the same relative positions, now 11.9 mm apart instead of 16.1. The bell piece moves (−4.22, 0, −8.9)
+  so its axis keeps its direction. The pieces overlap 1.5 mm into each other and are fused.
+- **Re-bore.** `modify.py` reads the new centreline, the moved bell axis and the bore mapped onto the shorter part
+  (`cad/short_bore.py`), then re-bores it the same way as before.
+- **STL patch.** The mesher leaves one 10-edge hole: a flat sliver face, 3.7 mm long, where the outside steps by
+  under 0.1 mm at the s 70 join. `patch_hole.py` closes it with a flat fan.
+- **Result.** One valid solid, 111.7 cm³ (the uploaded part is 93.6). Height 134.4 (was 143.4). The STEP reads back
+  as one valid solid, and the STL is one watertight body.
+- **Checks.** The bore is within 0.13 mm of target along the bend and within 0.21 in the bell (`cad/short_verify.py`).
+  The thinnest wall is 3.99.
+- **Files.** The parts are in `v3_short/parts/`, the chart is `v3_short/v3_short.png`, and the bore table is
+  `bore_table.txt`.
+
+**Not modelled:** the tighter bend's extra loss. As a rough estimate, the change in loss coefficient is about 0.03,
+which is about −0.1 whp. Also unmodelled: whatever the beads locate, and the lid and airbox fit with the mouth 8.9 mm
+lower. `plot_short.py` also reads `../v3_wavetune/v3conf_025.csv` (copy it in) and BT's run, like the other plots.
