@@ -1,0 +1,15 @@
+case,rpm,torque_nm,k_entry_at_x0,note
+Roll,8250,77.534,0.299,study Oval84 reproduced
+R_end20,8250,76.758,0.299,+20 mm end length at mouth diameter
+chan_same20,8250,76.757,0.299,20 mm channel at mouth diameter (implementation check = R_end20)
+step20,8250,75.680,0.9362,20 mm 52x77 channel then abrupt 1.8:1 step
+taper20in40,8250,75.938,0.9362,40 mm channel with the last 20 mm converging smoothly to the mouth
+taper30in45,8250,75.521,0.9362,45 mm channel with the last 30 mm converging smoothly
+step20_Kunscaled,8250,75.852,0.299,step20 with entry K not rescaled (one third of the pressure loss)
+Roll,11500,63.148,0.299,study Oval84 reproduced
+R_end20,11500,62.369,0.299,+20 mm end length at mouth diameter
+chan_same20,11500,62.369,0.299,20 mm channel at mouth diameter (implementation check = R_end20)
+step20,11500,61.332,0.9362,20 mm 52x77 channel then abrupt 1.8:1 step
+taper20in40,11500,62.060,0.9362,40 mm channel with the last 20 mm converging smoothly to the mouth
+taper30in45,11500,61.914,0.9362,45 mm channel with the last 30 mm converging smoothly
+step20_Kunscaled,11500,61.658,0.299,step20 with entry K not rescaled (one third of the pressure loss)
