@@ -76,9 +76,14 @@ if __name__ == '__main__':
     elif which == 'loss':
         todo = [(n, 'N', r, 1.0, 16, 3) for n in ['E118_K25', 'E118_K80'] for r in range(3000, 12001, 500)]
     todo.sort(key=lambda j: (-1/j[2]))
-    with open(out, 'w', newline='') as fo, ThreadPoolExecutor(w) as pool:
+    import os
+    fresh = not os.path.exists(out)
+    if not fresh:                                # resume: skip jobs already written
+        done = {(r[0], r[1], int(r[2]), float(r[3])) for r in csv.reader(open(out)) if r and r[0] != 'variant'}
+        todo = [j for j in todo if (j[0], j[1], j[2], j[3]) not in done]
+    with open(out, 'a', newline='') as fo, ThreadPoolExecutor(w) as pool:
         wr = csv.writer(fo)
-        wr.writerow(['variant', 'case', 'rpm', 'grid', 'cycles', 'ex_grid', 'filter_pa', 'k_centre', 'k_outer', 'clean_m3x1e3'] + run.fields)
+        if fresh: wr.writerow(['variant', 'case', 'rpm', 'grid', 'cycles', 'ex_grid', 'filter_pa', 'k_centre', 'k_outer', 'clean_m3x1e3'] + run.fields)
         t = time.time()
         for i, row in enumerate(pool.map(solve, todo)):
             wr.writerow(row)
