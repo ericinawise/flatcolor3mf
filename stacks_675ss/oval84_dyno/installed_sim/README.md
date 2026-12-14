@@ -9,8 +9,11 @@ simulated gains?
 - **Small top-end gain turns into a loss at 11,250–12,000** when compared with the v3 +10 as the study modelled it: about −0.3 to −2.1 whp at 11,500, mid case −1.2.
 - **Filter coverage is the smallest of the three effects.** The losses come from the mouths sitting in the shallow space between filter and lid.
 
-If your v3 +10 is itself close to the lid, as the study's reconstruction puts it, it pays a
-similar penalty. In that case the two end up roughly level at 11,500.
+**Correction (added later):** an earlier version of this note said the study puts the v3 +10
+about 16 mm under the lid. That was wrong. 16 mm is how high its lip sits above the filter.
+In the study's reconstruction the lid is 37–45 mm above that lip, so the lid barely affects
+it, and the "open-box v3 +10" comparison is the one to use. The "both installed" rows below
+only apply if a clay check finds the lid much lower than reconstructed.
 
 ![Oval84 vs v3 +10](oval84_installed.png)
 
@@ -35,10 +38,11 @@ settings: 1.0 mm intake grid, 3 mm exhaust grid and 16 cycles, every 250 rpm fro
 | Mouth confinement | Lid and filter 3 mm from the top and bottom of each rim, so air can't wrap round the rim there | Extra entry loss at mouth velocity, on top of the study's 0.30 | +0.10 / +0.20 / +0.35 |
 | Slab inertance | Air drawn along a 52 mm slab instead of out of open volume. This adds acoustic mass at the mouth and pulls the tune lower. | Extra end length at mouth diameter. Half-cylinder spreading in a 52 mm slab, from 24.5 mm out to 80–150 mm, gives 16–25 mm. | +10 / +18 / +25 mm |
 
-**Fairness check.** Your v3 +10 (F) is also confined in the real box: its mouth faces the
-lid. The study reconstructs about 16 mm of lid gap; it is not measured, and you have
-confirmed the part fits. A radial gap of that height adds about 23 mm of acoustic length,
-from A·ln(R/r)/(2πh). So F is also run with a lid penalty:
+**Fairness check (sensitivity only).** Your v3 +10 (F) faces the lid. In the study's
+reconstruction its highest lip point sits 15.4 mm above the filter, leaving 37–45 mm to the
+52 mm lid; this is not measured. A gap that size has little effect. In case the real lid is
+much lower, F is also run as if the gap were about 16 mm. A radial gap of that height adds
+about 23 mm of acoustic length, from A·ln(R/r)/(2πh):
 
 | Case | Extra entry loss | Extra end length |
 |---|---|---|
@@ -67,7 +71,8 @@ All values are changes in scaled whp.
 | **Installed, high** | −1.49 | +3.94 | +5.10 @ 8,000 | +0.54 | −2.13 | −1.60 |
 | Abrupt-step channel (floor) | −1.50 | +2.63 | +3.10 @ 8,000 | −1.43 | −3.96 | −3.30 |
 
-**Both installed** (Oval84 against the v3 +10 with its own lid penalty):
+**Both installed** (only if the v3 +10 really sits about 16 mm under the lid; the study's
+geometry says 37–45 mm):
 
 | Comparison | 4–6k worst | 8,250 | Peak gain | 10–11.5k mean | 11,500 | 12,000 |
 |---|---|---|---|---|---|---|
@@ -96,8 +101,9 @@ All values are changes in scaled whp.
 Both checks are done with modelling clay and the lid fully seated.
 
 1. **Lid gap over your v3 +10.** Put a clay pad on the v3 +10 lip, close the lid, open it and
-   measure the squashed thickness. If it is 25 mm or more, use the "open-box v3 +10" rows.
-   If it is about 16 mm, use the "both installed" rows.
+   measure the squashed thickness. The study's geometry predicts 37–45 mm. If it is 25 mm or
+   more, use the "open-box v3 +10" rows. Only if it is around 16 mm do the "both installed"
+   rows apply.
 2. **Lid-to-filter height where the Oval84 mouths would sit.** Put a clay column on the filter
    frame about 75 mm ahead of the stack row. Under 52 mm, the Oval84 will not fit with 3 mm
    gaps and the high case applies, or it may not close at all. Over 60 mm, the low case
