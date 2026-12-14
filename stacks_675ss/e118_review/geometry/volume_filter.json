@@ -1,0 +1,42 @@
+{
+ "solid_above_s72_cm3": 99.07256929290598,
+ "bore_above_s72_cm3": 352.29978006940996,
+ "F_envelope_above_s72_cm3": 160.28390783378728,
+ "lostvol_per_unit_L": 0.2910884415285287,
+ "lostvol_three_L": 0.8732653245855861,
+ "footprint_60_202_mm2": 30288.371653938004,
+ "filter_shadow": {
+  "low": {
+   "A_tot_mm2": 34831.6274020287,
+   "covered_frac": 0.31652267844820453,
+   "strip_flow_share": 0.30710770695723993,
+   "open_share_if_uniform": 0.6834773215517955,
+   "filter_dp_at_0p07": 256.4113084256356,
+   "f_equiv": 0.013587929300843933
+  },
+  "mid": {
+   "A_tot_mm2": 27865.301921622966,
+   "covered_frac": 0.3956533480602556,
+   "strip_flow_share": 0.3704398539214864,
+   "open_share_if_uniform": 0.6043466519397445,
+   "filter_dp_at_0p07": 269.665489300369,
+   "f_equiv": 0.040049380977365844
+  },
+  "high": {
+   "A_tot_mm2": 25745.115905847302,
+   "covered_frac": 0.4282365649593355,
+   "strip_flow_share": 0.37713188132976466,
+   "open_share_if_uniform": 0.5717634350406645,
+   "filter_dp_at_0p07": 293.03627617338725,
+   "f_equiv": 0.08204735817695744
+  },
+  "oval84_mid": {
+   "A_tot_mm2": 27865.301921622966,
+   "covered_frac": 0.12058006798026837,
+   "strip_flow_share": 0.11436737474089288,
+   "open_share_if_uniform": 0.8794199320197317,
+   "filter_dp_at_0p07": 253.27795299936295,
+   "f_equiv": 0.00701497783864701
+  }
+ }
+}
