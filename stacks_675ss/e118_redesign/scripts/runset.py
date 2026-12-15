@@ -3,7 +3,8 @@
 #   designs.json: {name: {dL, D1, w, r, turn, dK (extra entry K, all units), dK_outer (extra on units 1 and 3),
 #                         f (filter shadow), xadd (end length, mm)}}; 'F' and 'V2' are the controls.
 #   mode: main  = case N, 1.0 mm, 16 cycles, 3,000-12,000 every 250
-#         band  = case N, 1.6 mm, 13 cycles, 9,000-12,000 every 250 (refinement)
+#         refine = case N, 1.6 mm, 13 cycles, 10,000-12,000 every 250
+#         band  = case N, 1.6 mm, 13 cycles, 9,000-12,000 every 250
 #         cases = S/L/P/Q/X/Y, 1.6 mm, 13 cycles, 3,000-12,000 every 250
 #         grid  = case N at 0.7 and 1.6 mm, seven speeds
 import sys, os, csv, json, time
@@ -30,6 +31,8 @@ def job(j):
 names = list(DS)
 if mode == 'main':
     todo = [(n, 'N', r, 1.0, 16, 3) for n in names for r in range(3000, 12001, 250)]
+elif mode == 'refine':
+    todo = [(n, 'N', r, 1.6, 13, 4.8) for n in names for r in range(10000, 12001, 250)]
 elif mode == 'band':
     todo = [(n, 'N', r, 1.6, 13, 4.8) for n in names for r in range(9000, 12001, 250)]
 elif mode == 'cases':
