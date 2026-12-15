@@ -1,0 +1,21 @@
+F-like check (dL 0, 70 deg, D1 52.7, r 6.7): {'Rc': np.float64(86.8), 'centre': array([3. , 3.6]), 'rear_lip': array([-30.4,  15.8]), 'front_lip': array([36.4, -8.6]), 'top': np.float64(15.8), 'D_out': np.float64(71.1), 'axial_to_lid42': np.float64(40.9)}
+-10 70 Rc 70 centre [ 2.8 -6.2] rear lip [-31.1   6.1] front lip [ 36.6 -18.6] top 6.1 axial to 42 lid 51.3
+-10 60 Rc 55 centre [ 8.1 -7.8] rear lip [-23.1  10.2] front lip [ 39.3 -25.8] top 10.2 axial to 42 lid 57.5
+-10 50 Rc 45 centre [ 13.2 -10. ] rear lip [-14.4  13.2] front lip [ 40.7 -33.1] top 13.2 axial to 42 lid 67.8
+-10 40 Rc 38 centre [ 17.8 -12.8] rear lip [-5.3 14.8] front lip [ 40.9 -40.4] top 14.8 axial to 42 lid 85.3
+0 70 Rc 86 centre [3.1 3.6] rear lip [-30.7  15.9] front lip [36.9 -8.7] top 15.9 axial to 42 lid 40.9
+0 60 Rc 67 centre [9.3 1.9] rear lip [-21.9  19.9] front lip [ 40.5 -16.1] top 19.9 axial to 42 lid 46.3
+0 50 Rc 55 centre [15.2 -0.6] rear lip [-12.4  22.6] front lip [ 42.7 -23.7] top 22.6 axial to 42 lid 55.6
+0 40 Rc 47 centre [20.6 -3.8] rear lip [-2.6 23.8] front lip [ 43.7 -31.4] top 23.8 axial to 42 lid 71.2
+10 70 Rc 102 centre [ 3.5 13.4] rear lip [-30.4  25.7] front lip [37.3  1.1] top 25.7 axial to 42 lid 30.4
+10 60 Rc 80 centre [10.5 11.6] rear lip [-20.7  29.6] front lip [41.7 -6.4] top 29.6 axial to 42 lid 35.1
+10 50 Rc 65 centre [17.2  8.8] rear lip [-10.4  32. ] front lip [ 44.8 -14.3] top 32.0 axial to 42 lid 43.3
+10 40 Rc 56 centre [23.4  5.3] rear lip [ 0.2 32.8] front lip [ 46.5 -22.3] top 32.8 axial to 42 lid 57.2
+20 70 Rc 118 centre [ 3.8 23.3] rear lip [-30.   35.6] front lip [37.7 10.9] top 35.6 axial to 42 lid 20.0
+20 60 Rc 92 centre [11.7 21.2] rear lip [-19.5  39.2] front lip [42.9  3.2] top 39.2 axial to 42 lid 24.0
+20 50 Rc 76 centre [19.2 18.2] rear lip [-8.4 41.4] front lip [46.8 -4.9] top 41.4 axial to 42 lid 31.0
+20 40 Rc 64 centre [26.1 14.3] rear lip [ 3.  41.9] front lip [ 49.3 -13.3] top 41.9 axial to 42 lid 43.1
+30 70 Rc 134 centre [ 4.2 33.1] rear lip [-29.6  45.4] front lip [38.  20.8] top 45.4 axial to 42 lid 9.5
+30 60 Rc 105 centre [12.9 30.9] rear lip [-18.3  48.9] front lip [44.1 12.9] top 48.9 axial to 42 lid 12.8
+30 50 Rc 86 centre [21.2 27.6] rear lip [-6.4 50.8] front lip [48.8  4.5] top 50.8 axial to 42 lid 18.8
+30 40 Rc 73 centre [28.9 23.3] rear lip [ 5.8 50.9] front lip [52.1 -4.2] top 50.9 axial to 42 lid 29.0

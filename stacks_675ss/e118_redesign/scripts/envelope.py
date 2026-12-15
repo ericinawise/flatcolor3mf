@@ -1,6 +1,8 @@
+# usage: python -I envelope.py <study routes/bore.csv>
 # Envelope check for an upper that bends at constant curvature from the base heading (105.8 deg at s 72)
 # to its mouth heading th_e, then runs the bell straight. Box frame of the study (offset +8), adjusted
 # for the user's report that the E118 would not close: the real lid is taken as 42-44 mm above the filter.
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, layout_path as L
 WALL = 2.5
 def rim(F, dL, th_e_deg, D1, r, ba, Dbody=None):
@@ -16,7 +18,7 @@ def rim(F, dL, th_e_deg, D1, r, ba, Dbody=None):
     return dict(Rc=Rc, centre=C, rear_lip=top, front_lip=low, top=max(top[1], body_top), D_out=Do,
                 axial_to_lid42=(42 - C[1])/max(np.sin(th_e), 1e-3))
 if __name__ == '__main__':
-    import sys
+    pass
     F = L.base_frame(sys.argv[1])
     print('F-like check (dL 0, 70 deg, D1 52.7, r 6.7):', {k: np.round(v, 1) for k, v in rim(F, 0, 70, 52.7, 6.7, 1.5).items()})
     for dL in (-10, 0, 10, 20, 30):

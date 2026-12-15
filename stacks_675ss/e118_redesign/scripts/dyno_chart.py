@@ -7,7 +7,7 @@ BLUE, ORANGE, AQUA, VIOLET = '#257de0', '#f47230', '#00a888', '#6a4ce2'
 plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 7.5, 'axes.edgecolor': GRID, 'xtick.color': INK2,
                      'ytick.color': INK2, 'axes.labelcolor': INK2})
 fig, (a1, a2) = plt.subplots(2, 1, figsize=(6.6, 7.0), dpi=220, sharex=True, gridspec_kw=dict(height_ratios=[1.2, 1]))
-fig.subplots_adjust(left=.10, right=.78, top=.865, bottom=.13, hspace=.12)
+fig.subplots_adjust(left=.10, right=.78, top=.865, bottom=.175, hspace=.12)
 r = C.rpm.values/1000; re_ = E.rpm.values/1000
 k = (bt[:, 0] >= 3000) & (bt[:, 0] <= 12000)
 for a in (a1, a2):
@@ -33,10 +33,10 @@ def endlabels(ax, items, gap):
     for (lab, _), y in zip(ys, pos): ax.text(12.2, y, lab, va='center', ha='left', size=6.4, color=INK)
 short = {S[0][0]: 'Fit A', S[1][0]: 'Fit B', S[2][0]: '+100 mm runner', S[3][0]: 'E118 as drawn'}
 ends = [(short[n], D[n + '_whp'].values[-1]) for n, D, *_ in S] + [('BT run ≈ v3 +10 model', float(np.interp(12000, bt[:, 0], bt[:, 1])))]
-endlabels(a1, ends, 2.4)
+endlabels(a1, ends, 3.3)
 endlabels(a2, [(short[n], (D[n + '_whp'] - D['F_whp']).values[-1]) for n, D, *_ in S], .55)
 h1, l1 = a1.get_legend_handles_labels(); h2, l2 = a2.get_legend_handles_labels()
-fig.legend(h1 + h2, l1 + l2, loc='lower center', ncol=2, frameon=False, fontsize=6.5, bbox_to_anchor=(.45, .03))
+fig.legend(h1 + h2, l1 + l2, loc='lower center', ncol=2, frameon=False, fontsize=6.5, bbox_to_anchor=(.45, .028))
 fig.text(.10, .955, 'New upper on the E118 base: simulated wheel hp vs the BT Moto run', size=10, weight='bold', color=INK)
 fig.text(.10, .905, 'Model curves = BT run × simulated torque ratio to the stock-stack model, case N, 1.0 mm grid, open box.\n'
          'The v3 +10 model sits on the BT line (within 0.4 whp), so it is the zero line below.', size=6.8, color=INK2)

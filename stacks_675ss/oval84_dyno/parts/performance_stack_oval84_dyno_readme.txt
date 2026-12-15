@@ -34,6 +34,14 @@ VERIFIED
   within 0.04 mm (oval84_verify.json, oval84_bore_check.csv).
 - Tallest point: z 148.1 in the part frame. The v3 is 143.4; the study puts the fitted +10 at 151.0.
 
+FIT WARNING (added after the E118 cold fit)
+- The E118 would not let the lid close: the lid pushed it down into the filter. In the study's reconstructed frame the
+  E118's top is 47.1 mm above the filter, so the real lid there is lower than the reconstructed 52 mm, roughly 44-45 mm
+  or less.
+- The Oval84 is about 2 mm taller than the E118 at every station over the filter (48.5 vs 46.9 mm at the top) and sits
+  closer to the filter (3.4 vs 6.2 mm). Expect it not to close either. Do not print a set before a cold fit, and see
+  ../e118_redesign/README.md.
+
 NOT VERIFIED: FIT IN THE CLOSED AIRBOX
 The study's own clearance numbers are nominal, and they rest on a 52 mm lid-to-filter gap that was never measured:
 - rims 3 mm from the roof and the filter;

@@ -15,6 +15,11 @@ In the study's reconstruction the lid is 37–45 mm above that lip, so the lid b
 it, and the "open-box v3 +10" comparison is the one to use. The "both installed" rows below
 only apply if a clay check finds the lid much lower than reconstructed.
 
+**Fit warning (added after the E118 cold fit):** the E118 would not let the lid close; the lid pushed it into
+the filter. Its top is 47.1 mm above the filter in the reconstructed frame, so the real lid is lower than the 52 mm
+used here, roughly 44–45 mm or less. The Oval84 is about 2 mm taller than the E118 over the filter (48.5 vs 46.9 mm),
+so it most likely will not close either. See `../../e118_redesign/README.md`.
+
 ![Oval84 vs v3 +10](oval84_installed.png)
 
 ## What the study's model could not see
