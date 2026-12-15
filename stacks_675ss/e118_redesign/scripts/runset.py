@@ -19,6 +19,11 @@ def geom(name):
     p = DS[name]
     if name == 'F' or p.get('key') == 'F': return U.control() + (0.,)
     if name == 'V2': return U.v2() + (0.,)
+    if 'profile_csv' in p:                       # as-built profile: v3 +10 bore to s 72, then (s, eqD) from the CAD sections
+        import pandas as pd
+        C = pd.read_csv(p['profile_csv']); k = C.s_mm.values > U.S0 + 0.5
+        z = np.r_[U.fs[U.fs <= U.S0], C.s_mm.values[k]]; d = np.r_[U.fd[U.fs <= U.S0], C.equivalent_d_mm.values[k]]
+        return z, d, U.bendK(z, d, p.get('turn', 0))
     z, d = U.profile(p['dL'], p['D1'], p.get('w', 0), p['r'], p.get('ba', 1.0))
     return z, d, U.bendK(z, d, p.get('turn', 0))
 def job(j):
