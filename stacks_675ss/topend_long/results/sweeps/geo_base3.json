@@ -1,0 +1,21 @@
+{
+ "dL": 110,
+ "D1": 53,
+ "w": 0,
+ "Rc": 55,
+ "Hend": 26.6,
+ "th_end": 0,
+ "r_v": 4,
+ "r_l": 6,
+ "lip_len": 9,
+ "wall": 2.5,
+ "top_max": 46.1,
+ "bot_min": 7.0,
+ "bot_well": -1000000000.0,
+ "filter_x": 48,
+ "w_out_max": 72,
+ "throat_len": 25,
+ "ref_centreline": "/home/user/flatcolor3mf/stacks_675ss/e118_review/geometry/centreline.csv",
+ "ref_margin": 0.2,
+ "ref_top_from": -30
+}

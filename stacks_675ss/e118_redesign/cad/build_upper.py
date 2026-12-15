@@ -88,15 +88,22 @@ plug = loft([(frame(ID, s)[0], frame(ID, s)[2], *(2*(np.interp(s, VS, VD)/2 + np
              for s in ss], 'plug')
 
 # 3. outer of the new route, from 1 mm below s 72 to the rim, closed with a half round of the wall
+LIP = 'lip_rim_extent' in UP.columns                  # rolled-lip tables carry the curl and its rounded top in the OD
 cE, tE, nE = frame(UP, S_END)
 la, be = at(UP, S_CUT, ['lateral_od_mm', 'bend_od_mm'])
 secs = [(c72 - 1.0*t72, n72, la, be, sqv(UP, S_CUT))]
-for s in np.r_[np.arange(S_CUT, S_END, 1.5), S_END]:
+if LIP:
+    s_lip = float(UP.s_mm[UP.lip_rim_extent > 0].min())
+    stations = np.r_[np.arange(S_CUT, s_lip - 3, 1.5), UP.s_mm.values[UP.s_mm.values >= s_lip - 3][:-1], S_END - 0.05]
+else:
+    stations = np.r_[np.arange(S_CUT, S_END, 1.5), S_END]
+for s in stations:
     c, t, n = frame(UP, s); la, be = at(UP, s, ['lateral_od_mm', 'bend_od_mm']); secs.append((c, n, la, be, sqv(UP, s)))
 la, be = at(UP, S_END, ['lateral_od_mm', 'bend_od_mm']); li, bi = at(UP, S_END, ['lateral_id_mm', 'bend_id_mm'])
 wr = 0.25*((la - li) + (be - bi))/2                    # half the wall: radius of the rim round
-for a in np.radians(np.arange(15, 76, 15)):
-    dr = 2*wr*(1 - np.cos(a)); secs.append((cE + wr*np.sin(a)*tE, nE, la - dr, be - dr, sqv(UP, S_END)))
+if not LIP:
+    for a in np.radians(np.arange(15, 76, 15)):
+        dr = 2*wr*(1 - np.cos(a)); secs.append((cE + wr*np.sin(a)*tE, nE, la - dr, be - dr, sqv(UP, S_END)))
 outer = loft(secs, 'upper outer')
 if os.path.exists(pre + '_body.brep'):
     body = TopoDS_Shape(); BRepTools.Read_s(body, pre + '_body.brep', BRep_Builder()); log('loaded cached body')
@@ -108,11 +115,15 @@ else:
 # 4. design bore, s 13.5 (inside the socket, cuts nothing there) to past the rim; the rim's inner half round
 secs = []
 c, t, n = frame(ID, 14.5); secs.append((c - 1.0*t, n, 40.4, 40.4, 0.)); secs.append((c, n, 40.4, 40.4, 0.))
-for s in np.r_[np.arange(16.5, S_END, 1.5), S_END]:
+bst = np.r_[np.arange(16.5, s_lip - 3, 1.5), ID.s_mm.values[ID.s_mm.values >= s_lip - 3]] if LIP else np.r_[np.arange(16.5, S_END, 1.5), S_END]
+for s in bst:
     c, t, n = frame(ID, s); la_, be_ = at(ID, s, ['lateral_id_mm', 'bend_id_mm']); secs.append((c, n, la_, be_, sqv(ID, s)))
-for a in np.radians(np.arange(15, 91, 15)):
-    dr = 2*wr*(1 - np.cos(a)); secs.append((cE + wr*np.sin(a)*tE, nE, li + dr, bi + dr, sqv(ID, S_END)))
-secs.append((cE + (wr + 3.0)*tE, nE, li + 2*wr + 3, bi + 2*wr + 3, sqv(ID, S_END)))
+if LIP:                                                # past the mouth plane: open out so the cut leaves the curl's tip clean
+    secs.append((cE + 0.5*tE, nE, li + 4, bi + 4, sqv(ID, S_END))); secs.append((cE + 3.0*tE, nE, li + 12, bi + 12, sqv(ID, S_END)))
+else:
+    for a in np.radians(np.arange(15, 91, 15)):
+        dr = 2*wr*(1 - np.cos(a)); secs.append((cE + wr*np.sin(a)*tE, nE, li + dr, bi + dr, sqv(ID, S_END)))
+    secs.append((cE + (wr + 3.0)*tE, nE, li + 2*wr + 3, bi + 2*wr + 3, sqv(ID, S_END)))
 bore = loft(secs, 'design bore')
 body = boolean(BRepAlgoAPI_Cut, body, bore, 'bored')
 if not BRepCheck_Analyzer(body).IsValid():
@@ -129,6 +140,6 @@ Interface_Static.SetCVal_s('write.step.schema', 'AP214IS'); Interface_Static.Set
 w = STEPControl_Writer(); w.Transfer(out, STEPControl_AsIs); w.Write(pre + '.step')
 BRepMesh_IncrementalMesh(out, 0.01, False, 0.2, True)
 sw = StlAPI_Writer(); sw.ASCIIMode = False; sw.Write(out, pre + '.stl')
-json.dump(dict(vol=vol(out), v3_vol=vol(shp), s_cut=S_CUT, s_end=S_END, rim_round=wr,
-               mouth_centre=(cE + wr*tE).tolist(), mouth_axis=tE.tolist()), open(pre + '_build.json', 'w'), indent=1)
+json.dump(dict(vol=vol(out), v3_vol=vol(shp), s_cut=S_CUT, s_end=S_END, rim_round=None if LIP else wr, rolled_lip=LIP,
+               mouth_centre=(cE if LIP else cE + wr*tE).tolist(), mouth_axis=tE.tolist()), open(pre + '_build.json', 'w'), indent=1)
 log('wrote', pre)

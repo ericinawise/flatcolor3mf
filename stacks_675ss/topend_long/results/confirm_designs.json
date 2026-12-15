@@ -1,0 +1,56 @@
+{
+ "F": {},
+ "V2": {},
+ "F_cons": {
+  "key": "F",
+  "dK": 0.097
+ },
+ "TE100": {
+  "profile_csv": "/tmp/claude-0/-home-user-flatcolor3mf/f4183db2-2a70-530d-947b-065efba0b998/scratchpad/geo7/TE100/design_id.csv",
+  "turn": 70,
+  "lost3": 0.7067,
+  "dK": 0.2248
+ },
+ "TE100_low": {
+  "profile_csv": "/tmp/claude-0/-home-user-flatcolor3mf/f4183db2-2a70-530d-947b-065efba0b998/scratchpad/geo7/TE100/design_id.csv",
+  "turn": 70,
+  "lost3": 0.7067,
+  "dK": 0.2748,
+  "dK_outer": 0.0,
+  "f": 0.02,
+  "xadd": 8.0
+ },
+ "TE100_mid": {
+  "profile_csv": "/tmp/claude-0/-home-user-flatcolor3mf/f4183db2-2a70-530d-947b-065efba0b998/scratchpad/geo7/TE100/design_id.csv",
+  "turn": 70,
+  "lost3": 0.7067,
+  "dK": 0.3248,
+  "dK_outer": 0.05,
+  "f": 0.06,
+  "xadd": 14.0
+ },
+ "TE100_high": {
+  "profile_csv": "/tmp/claude-0/-home-user-flatcolor3mf/f4183db2-2a70-530d-947b-065efba0b998/scratchpad/geo7/TE100/design_id.csv",
+  "turn": 70,
+  "lost3": 0.7067,
+  "dK": 0.4248,
+  "dK_outer": 0.15,
+  "f": 0.15,
+  "xadd": 20.0
+ },
+ "TE098": {
+  "profile_csv": "/tmp/claude-0/-home-user-flatcolor3mf/f4183db2-2a70-530d-947b-065efba0b998/scratchpad/geo7/TE098/design_id.csv",
+  "turn": 70,
+  "lost3": 0.676,
+  "dK": 0.1923
+ },
+ "TE098_mid": {
+  "profile_csv": "/tmp/claude-0/-home-user-flatcolor3mf/f4183db2-2a70-530d-947b-065efba0b998/scratchpad/geo7/TE098/design_id.csv",
+  "turn": 70,
+  "lost3": 0.676,
+  "dK": 0.2923,
+  "dK_outer": 0.05,
+  "f": 0.06,
+  "xadd": 14.0
+ }
+}

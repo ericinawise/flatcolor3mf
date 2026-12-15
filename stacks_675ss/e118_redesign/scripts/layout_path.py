@@ -39,3 +39,22 @@ def solve_ab(B0, th0, Rc, th_e, Lpath, Hend):
     A = np.array([[np.sin(th0), np.sin(th_e)], [1., 1.]]); rhs = np.array([Hend - B0[1] - rise_arc, Lpath - Larc])
     a, b = np.linalg.solve(A, rhs)
     return a, b, Larc
+def outline_env(bore_csv, centreline_csv, s_from=72.):
+    """Top and bottom of the E118's outer outline (bend plane) in the box frame, as functions of forward position.
+    centreline_csv: the E118 review's geometry/centreline.csv (s, x, z, tx, tz, outer_bend)."""
+    import pandas as pd
+    F = base_frame(bore_csv); E = pd.read_csv(centreline_csv); E = E[E.s >= s_from]
+    C = F['box'](np.c_[E.x, E.z]); T = np.c_[E.tx, E.tz] @ F['R'].T; N = np.c_[-T[:, 1], T[:, 0]]
+    N *= np.sign(N[:, 1])[:, None]; hb = E.outer_bend.values[:, None]/2
+    Pt, Pb = C + hb*N, C - hb*N
+    X = np.arange(-40., 140., 0.25)
+    def env(P, top):
+        o = np.full(len(X), np.nan)
+        for a, b in zip(P[:-1], P[1:]):
+            if a[0] > b[0]: a, b = b, a
+            k = (X >= a[0]) & (X <= b[0])
+            if k.any():
+                h = np.interp(X[k], [a[0], b[0] + 1e-9], [a[1], b[1]]); o[k] = np.fmax(o[k], h) if top else np.fmin(o[k], h)
+        return o
+    et, eb = env(Pt, True), env(Pb, False)
+    return (lambda x: np.interp(x, X, et, left=np.nan, right=np.nan)), (lambda x: np.interp(x, X, eb, left=np.nan, right=np.nan)), X, et, eb

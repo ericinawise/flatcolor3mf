@@ -31,6 +31,7 @@ def job(j):
     p = DS[name]; z, d, kb = geom(name)
     lost3 = 0. if name in ('F', 'V2') or p.get('key') == 'F' else 3*U.lostvol(z, d)
     lost3 += p.get('lost_extra', 0.)
+    if 'lost3' in p: lost3 = p['lost3']                   # displaced clean-box volume from the CAD outline, L for three
     K = .05 + kb + p.get('dK', 0.); Ko = K + p.get('dK_outer', 0.)
     o = U.solve_geom(z, d, case, rpm, grid, cyc, eg, K, lost3, p.get('f', 0.), p.get('xadd', 0.), Ko)
     return [name, case, rpm, grid, cyc, eg, round(K, 4), round(Ko, 4), round(lost3, 4), round(float(z[-1]), 2), round(float(d[-1]), 2), *o]

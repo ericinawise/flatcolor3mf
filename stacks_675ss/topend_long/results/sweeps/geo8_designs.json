@@ -1,0 +1,44 @@
+{
+"F": {},
+"V2": {},
+"L+102_D56_w+0_r2.4_t130": {
+"profile_csv": "/tmp/claude-0/-home-user-flatcolor3mf/f4183db2-2a70-530d-947b-065efba0b998/scratchpad/geo8/L+102_D56_w+0_r2.4_t130/design_id.csv",
+"turn": 70,
+"lost3": 0.7199,
+"dK": 0.2242
+},
+"L+104_D56_w+0_r2.4_t130": {
+"profile_csv": "/tmp/claude-0/-home-user-flatcolor3mf/f4183db2-2a70-530d-947b-065efba0b998/scratchpad/geo8/L+104_D56_w+0_r2.4_t130/design_id.csv",
+"turn": 70,
+"lost3": 0.7343,
+"dK": 0.2242
+},
+"L+106_D56_w+0_r2.4_t130": {
+"profile_csv": "/tmp/claude-0/-home-user-flatcolor3mf/f4183db2-2a70-530d-947b-065efba0b998/scratchpad/geo8/L+106_D56_w+0_r2.4_t130/design_id.csv",
+"turn": 70,
+"lost3": 0.7474,
+"dK": 0.2236
+},
+"L+110_D56_w+0_r2.4_t130": {
+"profile_csv": "/tmp/claude-0/-home-user-flatcolor3mf/f4183db2-2a70-530d-947b-065efba0b998/scratchpad/geo8/L+110_D56_w+0_r2.4_t130/design_id.csv",
+"turn": 70,
+"lost3": 0.7738,
+"dK": 0.2224
+},
+"L+114_D56_w+0_r2.4_t130": {
+"profile_csv": "/tmp/claude-0/-home-user-flatcolor3mf/f4183db2-2a70-530d-947b-065efba0b998/scratchpad/geo8/L+114_D56_w+0_r2.4_t130/design_id.csv",
+"turn": 70,
+"lost3": 0.8008,
+"dK": 0.2217
+},
+"L+118_D56_w+0_r2.4_t130": {
+"profile_csv": "/tmp/claude-0/-home-user-flatcolor3mf/f4183db2-2a70-530d-947b-065efba0b998/scratchpad/geo8/L+118_D56_w+0_r2.4_t130/design_id.csv",
+"turn": 70,
+"lost3": 0.8086,
+"dK": 0.2117
+},
+"F_cons": {
+"key": "F",
+"dK": 0.097
+}
+}
