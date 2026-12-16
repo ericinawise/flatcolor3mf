@@ -186,6 +186,8 @@ references within 0.07 whp.
   top-level README).
 - The way to get both is a variable-length intake (long low down, short at the top). That needs a
   moving part and an actuator; fixed printed stacks cannot do it.
+- **Built for the dyno A/B:** SH05, a short runner with a rolled lip, in `../short_sh05/`. It is 5 mm
+  shorter than the v3 +10 with a 59 mm throat.
 
 ### Robustness
 

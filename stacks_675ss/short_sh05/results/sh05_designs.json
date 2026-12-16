@@ -1,0 +1,14 @@
+{
+ "F": {},
+ "V2": {},
+ "F_cons": {
+  "key": "F",
+  "dK": 0.097
+ },
+ "SH05": {
+  "profile_csv": "/tmp/claude-0/-home-user-flatcolor3mf/f4183db2-2a70-530d-947b-065efba0b998/scratchpad/geo8s/SH05/design_id.csv",
+  "turn": 0,
+  "lost3": 0.0024,
+  "dK": 0.1849
+ }
+}

@@ -1,0 +1,4 @@
+{"dL": -10, "D1": 53, "w": 0, "route": "base", "Rc": 55, "Hend": 0, "th_end": 0,
+ "wall": 2.5, "top_max": 1000, "bot_min": -1000, "bot_well": -1e9, "filter_x": 1000, "w_out_max": 72,
+ "throat_len": 20, "turn_extra": 0, "no_inst": 1, "r_lip": 4, "lip_wall": 2.0,
+ "tag_fmt": "SH{dL:+03d}_D{D1}_r{r_lip}"}

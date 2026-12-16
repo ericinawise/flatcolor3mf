@@ -4,6 +4,7 @@
 #   design.json: dL, D1, w (body law as in upper.py), Rc, Hend, th_end (deg), r_lip (rolled-lip radius), lip_wall,
 #                wall, top_max, bot_min, filter_x, w_out_max, throat_len (contraction length before the lip),
 #                optional ref_centreline (+ ref_margin, ref_top_from, ref_bot_from): stay inside that part's side outline
+#                optional route "base": follow the v3 +10 centreline (for designs shorter than it; Rc/Hend/th_end unused)
 # Rolled lip: the bore turns through a quarter circle of radius r_lip (to radial at the mouth plane); the wall follows
 # it at constant thickness (outer arc radius r_lip - lip_wall about the same centre) and is closed by a half round of
 # diameter lip_wall on top of the curl. Largest outside size = throat + 2 r_lip + lip_wall.
@@ -24,11 +25,17 @@ L_lip = r_lip; P['lip_len'] = r_lip; s_t = s_end - L_lip; Lb = s_t - S0
 def body_d(s):
     u = np.clip((s - S0)/Lb, 0, 1); return D0 + (P['D1'] - D0)*u + P['w']*4*u*(1 - u)
 # --- route (box frame): straight a, arc Rc to th_end, straight b; ends at height Hend
-th_e = math.radians(P['th_end'])
-a, b, Larc = L.solve_ab(F['B0'], F['th0'], P['Rc'], th_e, Lp, P['Hend'])
-assert a >= -1e-6 and b >= -1e-6, ('route does not close', a, b)
-ss, Q, hh = L.path(F['B0'], F['th0'], max(a, 0), P['Rc'], th_e, max(b, 0), 0., ds=0.25)
-ss = ss + S0
+if P.get('route') == 'base':                          # shorter designs: follow the v3 +10's own centreline, end earlier
+    k = s0 >= S0 - 1e-9
+    assert s_end <= s0[-1], 'route "base" only reaches the v3 +10 mouth'
+    ss = s0[k]; Q = F['box'](np.c_[x0[k], z0[k]]); Tb = np.c_[-nz0[k], nx0[k]] @ R.T
+    hh = np.unwrap(np.arctan2(Tb[:, 1], Tb[:, 0])); a, b, Larc = float(s_end - S0), 0., 0.
+else:
+    th_e = math.radians(P['th_end'])
+    a, b, Larc = L.solve_ab(F['B0'], F['th0'], P['Rc'], th_e, Lp, P['Hend'])
+    assert a >= -1e-6 and b >= -1e-6, ('route does not close', a, b)
+    ss, Q, hh = L.path(F['B0'], F['th0'], max(a, 0), P['Rc'], th_e, max(b, 0), 0., ds=0.25)
+    ss = ss + S0
 st = np.unique(np.r_[np.arange(S0, s_t, 0.5), s_t + L_lip*np.sin(np.linspace(0, np.pi/2, 61)),
                     s_end - t_lip + np.linspace(0, t_lip, 21), s_end])
 st = st[st <= s_end + 1e-9]
