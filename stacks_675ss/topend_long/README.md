@@ -146,6 +146,47 @@ TE100 lip and throat, case N, 1.6 mm grid, against the v3 +10:
 - If you care more about 10,000–11,000 than 11,250–12,000, +110 is the pick. I can build it from
   the same files.
 
+### Why not shorter (and why a bulge does not help)
+
+![Short vs long](short_vs_long.png)
+
+These designs are the v3 +10 bore and bell cut down, with an optional mid-length bulge (`w` mm added
+to the diameter at the middle of the upper). They use the same model as TE100: case N, 1.6 mm grid,
+whp change against the v3 +10.
+
+| Design | 6–9k | 10,000 | 10,500 | 11,000 | 11,500 | 12,000 | 10–12k mean | Worst 10–12k |
+|---|---|---|---|---|---|---|---|---|
+| 10 mm shorter | −0.2 | −0.7 | −1.5 | −1.7 | +0.2 | +1.2 | −0.6 | −1.8 |
+| 10 mm shorter, 3 mm waist | −0.1 | −0.4 | −0.9 | −1.1 | +0.2 | +0.7 | −0.4 | −1.1 |
+| 10 mm shorter, 3 mm bulge | −0.2 | −0.9 | −2.0 | −2.2 | 0.0 | +1.6 | −0.8 | −2.3 |
+| 10 mm shorter, 6 mm bulge | −0.2 | −1.0 | −2.4 | −2.7 | −0.3 | +1.9 | −1.1 | −2.8 |
+| 20 mm shorter | −0.3 | −0.9 | −2.9 | −3.3 | −0.7 | +2.1 | −1.4 | −3.3 |
+| 20 mm shorter, 6 mm bulge | −0.3 | −0.5 | −3.4 | −4.0 | −1.5 | +2.0 | −1.8 | −4.0 |
+| **TE100** | **+1.6** | **+2.0** | **+0.7** | **+0.2** | **−0.1** | **+0.6** | **+0.6** | **−0.1** |
+
+The TE100 row is the 1.0 mm confirmation run, as in the rest of this README. The shorter designs
+are 1.6 mm runs against the plain v3 +10. The two grids agree within 0.13 whp and the two v3 +10
+references within 0.07 whp.
+
+- **Shorter does add top end, but only above about 11,500.** It does not add power: it moves the
+  intake's tuned peak up the rev range, and the following dip moves up with it. The dip lands at
+  10,250–11,250.
+- **The BT run peaks at 11,000 and falls to 96.5 at 12,000.** The v3 +10 already puts the intake
+  tune on that peak. A shorter stack moves the help to 11,750–12,000, where the engine is already
+  falling off. The peak ends up about the same height (98.4 at 12,000 for 20 mm shorter, against
+  98.0 at 11,000), with a 2–3 whp hole where the engine is strongest.
+- **A bulge acts like more shortening, not like extra midrange.** A pressure wave that reaches a
+  sudden area increase partly reflects there, as if the open end were closer. So a bulge pushes the
+  tune higher still: more at 12,000, a deeper hole at 10,500–11,000, and slightly less at 6–9k. A
+  waist does the reverse. Every short variant sits on the same trade line found in `opt_study`.
+- **The midrange comes from length.** TE100's +5 whp at 8,250 and +1.6 average over 6–9k come from
+  the longer runner moving a lower tune into that range; no shape on a short runner reproduces it.
+- **When shorter is the right pick:** only if the bike lives above about 11,250 (upshifts landing
+  above about 10,750, as in `opt_study`). Built short options already exist: S-7 and v3 −10 (see the
+  top-level README).
+- The way to get both is a variable-length intake (long low down, short at the top). That needs a
+  moving part and an actuator; fixed printed stacks cannot do it.
+
 ### Robustness
 
 **Engine sets,** 10–12k against the v3 +10 (1.6 mm grid; case N on the 1.0 mm grid):
@@ -213,8 +254,10 @@ comes from.
 - `results/`:
   - `dyno_curves_scaled.csv` and `bands_vs_v3p10.csv`;
   - confirmation runs (`confirm_*`);
-  - the sweeps (`sweeps/`, including `length_check_r2.4.csv` and `lid_plus10_check.csv`).
-- `scripts/dyno_topend.py`, `scripts/layout_topend.py`: the figures.
+  - the sweeps (`sweeps/`, including `length_check_r2.4.csv` and `lid_plus10_check.csv`);
+  - `short_vs_long/`: the shorter-stack check (designs, raw runs, band table, curves vs the v3 +10).
+- `scripts/dyno_topend.py`, `scripts/layout_topend.py`, `scripts/short_vs_long.py`: the figures.
+  `scripts/short_bands.py` builds the shorter-stack band table.
 - The geometry generator, loss accounting, runner and CAD builder are in `../e118_redesign/`:
   - `scripts/make_long_geom.py`, `scripts/geo_search.py`, `scripts/outline_compare.py`,
     `scripts/runset.py`;

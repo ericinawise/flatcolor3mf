@@ -8,6 +8,7 @@
 #         cases = S/L/P/Q/X/Y, 1.6 mm, 13 cycles, 3,000-12,000 every 250
 #         casesband = S/L/P/Q/X/Y, 1.6 mm, 13 cycles, 9,000-12,000 every 250
 #         grid  = case N at 0.7 and 1.6 mm, seven speeds
+#         full  = case N, 1.6 mm, 13 cycles, 3,000-12,000 every 250 (quick full curve)
 import sys, os, csv, json, time
 sys.path.insert(0, sys.argv[1]); sys.path.insert(0, '.')
 import numpy as np
@@ -46,6 +47,8 @@ elif mode == 'cases':
     todo = [(n, c, r, 1.6, 13, 4.8) for c in 'SLPQXY' for n in names for r in range(3000, 12001, 250)]
 elif mode == 'casesband':
     todo = [(n, c, r, 1.6, 13, 4.8) for c in 'SLPQXY' for n in names for r in range(9000, 12001, 250)]
+elif mode == 'full':
+    todo = [(n, 'N', r, 1.6, 13, 4.8) for n in names for r in range(3000, 12001, 250)]
 elif mode == 'grid':
     todo = [(n, 'N', r, g, 16, min(16, g*3)) for g in (0.7, 1.6) for n in names for r in (6000, 8250, 10000, 10500, 11000, 11500, 12000)]
 todo.sort(key=lambda j: -1/j[2])
